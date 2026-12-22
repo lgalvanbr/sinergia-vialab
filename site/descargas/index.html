@@ -85,6 +85,13 @@ section.grp > p.gd { margin: 0 0 18px; color: var(--text-2); max-width: 720px; }
 .cols td:last-child { color: var(--text-2); }
 
 /* ---- videos */
+.repo { display: flex; gap: 14px; align-items: center; padding: 16px 18px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); text-decoration: none; color: var(--text); max-width: 760px; }
+.repo:hover { border-color: var(--accent-ink); }
+.repo svg { width: 34px; height: 34px; flex: none; }
+.repo span { display: flex; flex-direction: column; gap: 4px; }
+.repo small { color: var(--text-2); font-size: 14px; line-height: 1.45; }
+.repo em { margin-left: auto; font-style: normal; color: var(--accent-ink); font-weight: 600; white-space: nowrap; }
+@media (max-width: 600px) { .repo { flex-wrap: wrap; } .repo em { margin-left: 0; } }
 .vids { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
 .vid { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
 .vid img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: #111; }
@@ -121,6 +128,7 @@ dialog::backdrop { background: rgba(0,0,0,.85); }
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>Todos los CSV</a>
       <a class="btn ghost" href="/datos/diccionario_columnas.csv" download>Diccionario de columnas</a>
       <a class="btn ghost" href="#proceso">Cómo se generaron</a>
+      <a class="btn ghost" href="#codigo">Código en GitHub</a>
     </div>
   </div>
 </header>
@@ -133,6 +141,15 @@ dialog::backdrop { background: rgba(0,0,0,.85); }
       <ol class="steps" id="steps"></ol>
     </section>
     <div id="groups"></div>
+    <section class="grp" id="codigo">
+      <h2>Código: repositorio en GitHub</h2>
+      <p class="gd">Todo el análisis de los videos es reproducible: el código del pipeline, las escenas, los factores de emisión curados y la metodología completa están publicados.</p>
+      <a class="repo" href="https://github.com/lgalvanbr/sinergia-vialab" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
+        <span><b>lgalvanbr/sinergia-vialab</b><small>Detección y seguimiento, conteo con doble validación, velocidad, ficha de flota, emisiones EMEP/EEA, patrones y dispersión, paradas de bus y evaluación humana. El README explica qué hace cada script y cómo correrlo para otro día u otra cámara.</small></span>
+        <em>Abrir →</em></a>
+      <p class="gd" style="margin-top:12px;font-size:14px">Incluye solo código y documentación: no contiene videos, recortes, pesos de modelos, claves ni placas.</p>
+    </section>
     <section class="grp" id="videos">
       <h2>Videos</h2>
       <p class="gd">El video anotado con las detecciones, las líneas de conteo y el conteo acumulado.</p>
@@ -168,7 +185,7 @@ fetch("/datos/manifest.json", { cache: "no-store" }).then(r => r.json()).then(m 
   const grupos = [...new Set(m.tablas.map(t => t.grupo))];
   $("side").innerHTML = `<p class="t">Contenido</p><a href="#proceso">Cómo se generaron</a>` +
     grupos.map(g => `<a href="#${slug(g)}">${esc(g)} <small>${m.tablas.filter(t => t.grupo === g).length}</small></a>`).join("") +
-    `<a href="#videos">Videos <small>${m.videos.length}</small></a><a class="back" href="/">← Volver al hub</a>`;
+    `<a href="#codigo">Código (GitHub)</a><a href="#videos">Videos <small>${m.videos.length}</small></a><a class="back" href="/">← Volver al hub</a>`;
   $("groups").innerHTML = grupos.map(g => `<section class="grp" id="${slug(g)}"><h2>${esc(g)}</h2><p class="gd">${esc(GDESC[g] || "")}</p>` +
     m.tablas.filter(t => t.grupo === g).map(t => {
       const cols = t.columnas.map(c => [c, (t.dic.find(d => d.columna === c) || {}).descripcion || ""]);

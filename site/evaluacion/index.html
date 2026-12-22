@@ -144,6 +144,7 @@ const PARADA = { grupo: "Parada", subs: [["llega", "Bus se detiene"], ["sale", "
 const etiq = e => e.grupo === "Parada" ? (e.sub === "llega" ? "🚏 Bus se detiene" : "🚏 Bus arranca") : `${e.grupo} · ${e.sub}`;
 const SEGS = Array.from({ length: 28 }, (_, i) => { const m = 7 * 60 + 40 + 5 * i; return `${String(Math.floor(m / 60)).padStart(2, "0")}${String(m % 60).padStart(2, "0")}`; });
 const $ = id => document.getElementById(id);
+const escH = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 let ev = "", seg = null, eventos = [], terminado = false, estadoSrv = {}, saveT;
 // ---- modo clic: categoría activa, cajas del seguimiento (solo para no contar doble; no se muestran)
 const SUBS = CATS.flatMap(([g, col, subs]) => subs.map(s => ({ g, s, col })));
@@ -189,7 +190,7 @@ async function abrir(id) {
   if (!ev) { msg("Primero elige tu nombre", "err"); return; }
   if (cfg.auth && !autorizado) { msg("Primero escribe tu clave y pulsa Entrar", "err"); $("clave").focus(); return; }
   seg = id; terminado = false; eventos = [];
-  try { const r = await fetch(`conteos/${seg}__${ev.replace(/ /g, "_")}.json`, { cache: "no-store" });
+  try { const r = await fetch(`conteos/${seg}__${ev.replace(/ /g, "_")}.json`, { cache: "no-store", headers: { "X-Clave": clave } });
     if (r.ok) { const d = await r.json(); eventos = d.eventos; terminado = d.terminado; } } catch {}
   if (!eventos.length) { try { const l = JSON.parse(lsGet(keyLS()) || "null"); if (l) eventos = l; } catch {} }
   const w = $("wrap"); w.innerHTML = ""; w.appendChild($("tpl").content.cloneNode(true));
@@ -251,7 +252,7 @@ function pintar() {
   const np = c["Parada"] || 0;
   $("total").textContent = `${validos().length - np} vehículos` + (np ? ` · ${np} marcas de parada` : "");
   $("fin").textContent = terminado ? "Segmento terminado ✓ (clic para reabrir)" : "Terminé este segmento";
-  $("log").innerHTML = eventos.slice(-30).reverse().map(e => `<li${e.dup ? ' class="dup" title="Clic repetido sobre un actor ya contado: no suma"' : ""}><a data-t="${e.t}" title="Ir a ese momento">${e.hora}</a> ${etiq(e)}${e.modo === "clic" ? " 🖱" : ""}<button data-del="${e.id}" aria-label="Borrar">✕</button></li>`).join("");
+  $("log").innerHTML = eventos.slice(-30).reverse().map(e => `<li${e.dup ? ' class="dup" title="Clic repetido sobre un actor ya contado: no suma"' : ""}><a data-t="${escH(+e.t || 0)}" title="Ir a ese momento">${escH(e.hora)}</a> ${escH(etiq(e))}${e.modo === "clic" ? " 🖱" : ""}<button data-del="${escH(e.id)}" aria-label="Borrar">✕</button></li>`).join("");
   document.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { eventos = eventos.filter(x => x.id !== b.dataset.del); cambio(); });
   document.querySelectorAll("[data-t]").forEach(a => a.onclick = () => { $("vid").currentTime = Math.max(0, +a.dataset.t - 2); });
 }
@@ -365,7 +366,7 @@ async function init() {
   try { const r = await fetch("asignaciones.json", { cache: "no-store" }); if (r.ok) asig = await r.json(); } catch {}
   const sel = $("ev");
   if (cfg.auth) {  // con claves: solo nombres registrados
-    sel.innerHTML = '<option value="">Elige…</option>' + cfg.evaluadores.map(n => `<option>${n}</option>`).join("");
+    sel.innerHTML = '<option value="">Elige…</option>' + cfg.evaluadores.map(n => `<option>${escH(n)}</option>`).join("");
     $("clave-box").hidden = false; autorizado = false;
   }
   if (cfg.readonly) aviso("Versión de solo lectura: puedes probar la interfaz, pero los conteos no se guardan en el servidor.");

@@ -150,6 +150,7 @@ select, input[type=file] { font: inherit; font-size: 13px; color: var(--text); b
 </main>
 <div class="tip" id="tip"></div>
 <script>
+const escH = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const $ = id => document.getElementById(id);
 const GRUPOS = [["carro", "Carros", 1], ["moto", "Motos", 2], ["bus", "Buses diésel/GNV", 4], ["bus_electrico", "Buses eléctricos", 3],
@@ -327,7 +328,7 @@ function cruce() {
   for (let L = -120; L <= 180; L += B) { const k = Math.round(L / B); const sh = xs.map((_, i) => Q[i - k] ?? null); const c = corr(sh, Mv); lags.push(L); rs.push(c ? +c.r.toFixed(3) : null); }
   const bi = rs.reduce((b, r, i) => r != null && (b < 0 || r > rs[b]) ? i : b, -1);
   $("x-res").innerHTML = bi < 0 ? "No hay suficientes intervalos que coincidan en hora (revisa la columna de hora y la fecha)." :
-    `Mejor correlación de <b>${col.name}</b> con Q<sub>${POLN[st.xpol]}</sub>: <b>r = ${nf(rs[bi], 2)}</b> con desfase de <b>${lags[bi]} s</b> (la concentración responde ${lags[bi] >= 0 ? "después" : "antes"} de la emisión). Intervalo ${B} s.`;
+    `Mejor correlación de <b>${escH(col.name)}</b> con Q<sub>${POLN[st.xpol]}</sub>: <b>r = ${nf(rs[bi], 2)}</b> con desfase de <b>${lags[bi]} s</b> (la concentración responde ${lags[bi] >= 0 ? "después" : "antes"} de la emisión). Intervalo ${B} s.`;
   plots.filter(p => p._x).forEach(p => p.destroy()); plots = plots.filter(p => !p._x);
   const o = { width: $("c-xcorr").clientWidth || 400, height: 220, scales: { x: { time: false }, y: { range: [-1, 1] } },
     series: [{ label: "desfase (s)" }, { label: "r de Pearson", stroke: css("--s1"), width: 2, points: { size: 5 } }],
@@ -339,7 +340,7 @@ function cruce() {
     const p2 = new uPlot(o2, [pts.map(p => p[0]), pts.map(p => p[1])], $("c-xsc")); p2._x = 1; plots.push(p2); }
 }
 function cargar(file) {
-  file.text().then(t => { MEAS = parseCSV(t); $("s-col").innerHTML = MEAS.cols.map(c => `<option>${c.name}</option>`).join(""); cruce(); });
+  file.text().then(t => { MEAS = parseCSV(t); $("s-col").replaceChildren(...MEAS.cols.map(c => new Option(c.name, c.name))); cruce(); });
 }
 // ---------- galería
 function galeria() {

@@ -38,6 +38,27 @@ ESTADOS = ("correcto", "incorrecto", "no_se", "pendiente", "mismo", "distinto", 
            "parada", "trafico")
 ARCHIVOS = {"pares": "pares.json", "detecciones": "detecciones.json", "paradas": "paradas.json", "buses": "buses.json"}
 RE_CLASE = re.compile(r"[\w\- .áéíóúñÁÉÍÓÚÑ]{1,60}")
+GRUPOS = {"Carro", "Camioneta", "Moto", "Bus", "Camión", "Bicicleta", "Patineta", "Otro", "Parada"}
+CLASES_MODELO = {None, "carro", "moto", "bus", "camion", "bicicleta", "persona"}
+RE_HORA = re.compile(r"\d{2}:\d{2}:\d{2}")
+RE_ID = re.compile(r"[\w.]{1,40}")
+
+
+def evento_valido(e):
+    """Cada registro de conteo: solo campos y valores esperados (lo que se guarda se vuelve a mostrar en páginas)."""
+    num = lambda v, lo, hi: isinstance(v, (int, float)) and not isinstance(v, bool) and lo <= v <= hi  # noqa: E731
+    if not isinstance(e, dict) or not set(e) <= {"t", "hora", "grupo", "sub", "id", "modo", "x", "y", "obj", "clase_modelo", "dup"}:
+        return False
+    if not (num(e.get("t"), 0, 400) and isinstance(e.get("hora"), str) and RE_HORA.fullmatch(e["hora"])
+            and e.get("grupo") in GRUPOS and isinstance(e.get("sub"), str) and RE_CLASE.fullmatch(e["sub"])
+            and isinstance(e.get("id"), str) and RE_ID.fullmatch(e["id"])):
+        return False
+    if e.get("modo") not in (None, "clic") or e.get("clase_modelo") not in CLASES_MODELO or not isinstance(e.get("dup", False), bool):
+        return False
+    for k, hi in (("x", 1280), ("y", 720)):
+        if k in e and e[k] is not None and not num(e[k], -50, hi + 50):
+            return False
+    return e.get("obj") is None or (isinstance(e["obj"], int) and not isinstance(e["obj"], bool) and 0 <= e["obj"] < 10 ** 7)
 
 
 def claves():
@@ -133,10 +154,46 @@ class RangeHandler(SimpleHTTPRequestHandler):
     def protegida(self, p):
         return p == "/admin" or p.startswith("/admin/") or p.endswith("/log.jsonl")
 
+    def ruta_real(self):
+        """Ruta relativa a la raíz del archivo que realmente se serviría (evita diferencias entre analizadores de URL)."""
+        real = os.path.realpath(self.translate_path(self.path))
+        root = os.path.realpath(self.directory)
+        if real != root and not real.startswith(root + os.sep):
+            return None
+        return "/" + os.path.relpath(real, root).replace(os.sep, "/").lstrip("./") if real != root else "/"
+
+    def list_directory(self, path):  # sin listados de carpetas
+        self.send_error(403)
+        return None
+
+    def puede_leer_conteo(self, real_rel):
+        """Un conteo individual solo lo leen su evaluador (X-Clave) o el admin."""
+        if claves() is None or self.es_admin():
+            return True
+        try:
+            ev = json.load(open(self.translate_path(self.path))).get("evaluador")
+        except Exception:  # noqa: BLE001
+            return False
+        return bool(ev) and self.clave_evaluador(ev) is None
+
     # ------------------------------------------------------------------ GET
     def send_head(self):
+        if "#" in self.path or "\\" in self.path:
+            self.send_error(400)
+            return None
         p = self.ruta()
-        if self.protegida(p) and not self.es_admin():
+        rr = self.ruta_real()
+        if rr is None:
+            self.send_error(404)
+            return None
+        if rr.startswith("/evaluacion/conteos"):
+            if rr.rstrip("/") == "/evaluacion/conteos" or os.path.isdir(self.translate_path(self.path)):
+                self.send_error(403)
+                return None
+            if not self.puede_leer_conteo(rr):
+                self.send_error(403)
+                return None
+        if (self.protegida(p) or self.protegida(rr)) and not self.es_admin():
             self.pedir_basic()
             return None
         if p == "/evaluacion/api/config":
@@ -233,6 +290,7 @@ class RangeHandler(SimpleHTTPRequestHandler):
             assert re.fullmatch(r"seg_\d{4}", seg)
             ev = nombre_limpio(rec["evaluador"])
             assert ev and isinstance(rec.get("eventos"), list) and len(rec["eventos"]) < 20000
+            assert all(map(evento_valido, rec["eventos"]))
         except Exception:  # noqa: BLE001 - cuerpo inválido
             self.send_error(400)
             return
