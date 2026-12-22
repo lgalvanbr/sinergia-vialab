@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tráfico y Emisiones</title>
+<script src="/nav.js?v=20261216d" defer></script>
+<style>
+:root { color-scheme: light; --bg: #f4f4f2; --surface: #fcfcfb; --surface-2: #f0efeb; --border: #e2e1dc; --text: #0b0b0b;
+  --text-2: #52514e; --muted: #8a8984; --accent: #2a78d6; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; --bg: #111110; --surface: #1a1a19;
+  --surface-2: #232321; --border: #2c2c2a; --text: #f0efec; --text-2: #c3c2b7; --muted: #8d8c86; --accent: #3987e5; } }
+:root[data-theme="dark"] { color-scheme: dark; --bg: #111110; --surface: #1a1a19; --surface-2: #232321; --border: #2c2c2a;
+  --text: #f0efec; --text-2: #c3c2b7; --muted: #8d8c86; --accent: #3987e5; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1100px; margin: 0 auto; padding: 28px 20px 48px; }
+h1 { font-size: 28px; margin: 0 0 4px; letter-spacing: -0.02em; }
+.lead { color: var(--text-2); margin: 0 0 24px; max-width: 760px; }
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 28px; }
+.kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+.kpi .v { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.kpi .l { color: var(--text-2); font-size: 12.5px; }
+h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 26px 0 10px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+a.card { display: block; text-decoration: none; color: inherit; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 14px; padding: 16px 18px; transition: border-color .15s, transform .15s; }
+a.card:hover { border-color: var(--accent); transform: translateY(-1px); }
+a.card h3 { margin: 0 0 6px; font-size: 17px; }
+a.card p { margin: 0; color: var(--text-2); font-size: 14px; }
+a.card .go { color: var(--accent); font-size: 13px; margin-top: 10px; display: inline-block; }
+ul.files { margin: 0; padding-left: 18px; color: var(--text-2); font-size: 14px; }
+ul.files code { font-size: 12.5px; }
+@media (max-width: 700px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Tráfico y emisiones · Bogotá</h1>
+  <p class="lead">Análisis automático de video de la medición del 8 de septiembre de 2023 (07:40–10:00): conteo por tipo de actor,
+    velocidad, densidad, flota y emisiones del tramo, en series de 10 s para cruzar con las mediciones de contaminantes.</p>
+  <div class="kpis" id="kpis"></div>
+
+  <h2>Explorar</h2>
+  <div class="grid">
+    <a class="card" href="/hub/"><h3>Hub 1 · Conteo y video</h3><p>Video anotado en tiempo real y time-lapse con multiplicadores, conteo que va sumando, flujo, velocidad, densidad y peatones por intervalo.</p><span class="go">Abrir →</span></a>
+    <a class="card" href="/lineas/"><h3>Líneas A/B · Doble validación</h3><p>Dos juegos independientes de 3 líneas (cercano y lejano): quién cuenta cada uno, qué se le escapa a cada uno y el conteo combinado sin duplicados.</p><span class="go">Abrir →</span></a>
+    <a class="card" href="/paradas/"><h3>Paradas de buses</h3><p>Cada detención de bus: zona, tiempo detenido, tipo de bus, parada de pasajeros o tráfico, con clips para revisar.</p><span class="go">Abrir →</span></a>
+    <a class="card" href="/sentidos/"><h3>Sentidos y carriles</h3><p>Flujo por calzada y sentido, carril de cada vehículo, cambios de carril, contravías y de dónde entra y sale cada actor.</p><span class="go">Abrir →</span></a>
+    <a class="card" href="/buses/"><h3>Buses · librea y modelo</h3><p>Clasificador de buses por color y forma (SITP zonal, alimentador, especiales, vans) con galería para corregir clases.</p><span class="go">Abrir →</span></a>
+    <a class="card" href="/hub2/"><h3>Hub 2.0 · Flota y emisiones</h3><p>Ficha técnica por vehículo (tipo, marca, año, combustible, norma Euro), quién emite qué, fuerza de fuente en el tiempo, cinemática y cruce con contaminantes.</p><span class="go">Abrir →</span></a>
+  </div>
+
+  <h2>Datos</h2>
+  <div class="grid">
+    <a class="card" href="/descargas/"><h3>Descargas CSV</h3><p>Cada archivo con la explicación de qué es, de dónde sale y cómo se calcula, más el diccionario de columnas.</p><span class="go">Abrir →</span></a>
+    <a class="card" href="/datos/"><h3>Datos y descargas</h3><p>Todas las tablas detrás de las gráficas en CSV (serie maestra cada 10 s / 1 min / 5 min, actores, velocidades, flota, emisiones, validaciones) y los videos para descargar.</p><span class="go">Abrir →</span></a>
+  </div>
+
+  <h2>Revisión humana</h2>
+  <div class="grid">
+    <a class="card" href="/evaluacion/"><h3>Conteo manual (evaluadores)</h3><p>Conteo humano por segmentos de 5 min para medir el error del modelo. Requiere clave.</p><span class="go">Abrir →</span></a>
+    <a class="card" href="/hub/revision.html"><h3>Casos borde</h3><p>Motos eléctricas, patinetas, bicis eléctricas y bicitaxis propuestos por la IA. Tus decisiones mandan sobre la IA.</p><span class="go" id="rev1">Abrir →</span></a>
+    <a class="card" href="/hub/revision_pares.html"><h3>Pares A–B (motos)</h3><p>¿La moto que solo vio el juego B es nueva o la misma que ya contó A? Decide los casos dudosos.</p><span class="go" id="rev2">Abrir →</span></a>
+  </div>
+
+  <h2>Archivos</h2>
+  <ul class="files">
+    <li>Series de tiempo (juego A): <code>resultados/serie_10s.csv</code>, <code>serie_1min.csv</code>, <code>serie_5min.csv</code></li>
+    <li>Doble validación A/B: <code>resultados/cruce_lineas_AB/</code></li>
+    <li>Dataset etiquetado para entrenar modelos: <code>resultados/dataset_bogota_20230908/</code></li>
+  </ul>
+</main>
+<script>
+const nf = x => x.toLocaleString("es-CO");
+Promise.all([fetch("/lineas/data_ab.json").then(r => r.json()).catch(() => null), fetch("/hub2/data2.json").then(r => r.json()).catch(() => null),
+  fetch("/hub/revision/validaciones.json", { cache: "no-store" }).then(r => r.json()).catch(() => ({})),
+  fetch("/hub/revision/pares.json", { cache: "no-store" }).then(r => r.json()).catch(() => ({})),
+  fetch("/hub/revision/pares_items.json").then(r => r.json()).catch(() => [])]).then(([ab, d2, v, p, pi]) => {
+  const k = [];
+  if (ab) { const suma = new Set(ab.suma.map(s => ab.estados.indexOf(s)));
+    const amb = ab.estados.indexOf("ambos"), a = ab.events.filter(e => e[1] === 0).length, c = ab.events.filter(e => e[1] === 0 || (suma.has(e[4]) && e[4] !== amb)).length;
+    k.push([nf(c), "actores contados (combinado A+B)"], [nf(a), "solo con el juego A"]); }
+  if (d2) { const V = d2.vehiculos, pes = V.filter(x => x.clase_yolo === "bus" || x.clase_yolo === "camion");
+    const nox = V.reduce((s, x) => s + (x.NOx || 0), 0), pn = pes.reduce((s, x) => s + (x.NOx || 0), 0);
+    k.push([`${Math.round(100 * pes.length / V.length)} % → ${Math.round(100 * pn / nox)} %`, "buses y camiones: % del tráfico → % del NOx"],
+      [nf(d2.n_ficha), "vehículos con ficha técnica"]); }
+  document.getElementById("kpis").innerHTML = k.map(([a, b]) => `<div class="kpi"><div class="v">${a}</div><div class="l">${b}</div></div>`).join("");
+  document.getElementById("rev1").textContent = `${Object.keys(v).length} revisados · Abrir →`;
+  document.getElementById("rev2").textContent = `${Object.keys(p).length} de ${pi.length} revisados · Abrir →`;
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>if (!location.pathname.endsWith("/") && !location.pathname.endsWith(".html")) location.replace(location.pathname + "/" + location.search + location.hash);</script>
+<title>Patrones y Dispersión</title>
+<script src="/nav.js?v=20261216d" defer></script>
+<style>
+:root { color-scheme: light; --bg: #f4f4f2; --surface: #fcfcfb; --surface-2: #f0efeb; --border: #e2e1dc; --text: #0b0b0b;
+  --text-2: #52514e; --muted: #8a8984; --accent: #2a78d6; --warn: #b86e00; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; --bg: #111110; --surface: #1a1a19;
+  --surface-2: #232321; --border: #2c2c2a; --text: #f0efec; --text-2: #c3c2b7; --muted: #8d8c86; --accent: #3987e5; --warn: #e0a040; } }
+:root[data-theme="dark"] { color-scheme: dark; --bg: #111110; --surface: #1a1a19; --surface-2: #232321; --border: #2c2c2a;
+  --text: #f0efec; --text-2: #c3c2b7; --muted: #8d8c86; --accent: #3987e5; --warn: #e0a040; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 920px; margin: 0 auto; padding: 28px 16px 70px; }
+h1 { font-size: 30px; line-height: 1.15; margin: 0 0 8px; }
+h2 { font-size: 21px; margin: 38px 0 10px; }
+h3 { font-size: 16px; margin: 18px 0 6px; }
+p, li { color: var(--text-2); } b, strong { color: var(--text); }
+.lead { font-size: 17px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin: 18px 0; }
+.kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+.kpi .v { font-size: 26px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; line-height: 1.2; }
+.kpi .l { font-size: 13px; color: var(--muted); }
+figure { margin: 14px 0; background: #fcfcfb; border: 1px solid var(--border); border-radius: 12px; padding: 8px; }
+figure img { width: 100%; height: auto; display: block; }
+figcaption { font-size: 14px; color: #6f6e69; padding: 6px 4px 2px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 8px 0; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--muted); font-weight: 600; font-size: 12px; }
+.tabla { overflow-x: auto; }
+.nota { background: var(--surface-2); border-left: 4px solid var(--warn); border-radius: 8px; padding: 10px 14px; font-size: 15px; }
+.dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px; }
+.dl a { display: block; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); text-decoration: none; color: var(--text); }
+.dl a small { display: block; color: var(--muted); }
+code { font-size: 14px; background: var(--surface-2); padding: 1px 5px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Patrones del tráfico y dispersión de la contaminación</h1>
+<p class="lead">Cómo late el tráfico de esta vía, cuánto emite segundo a segundo, cómo se dispersa esa emisión hacia la acera según el viento,
+  y cuánto pesan las paradas de bus. Datos del 8-sep-2023, 07:40–10:00 (corrida v2, 7.498 actores contados).</p>
+
+<div class="kpis">
+  <div class="kpi"><div class="v">120 s</div><div class="l">ciclo semafórico: el tráfico llega en pelotones cada 2 minutos</div></div>
+  <div class="kpi"><div class="v">54 %</div><div class="l">del NOx del día se emite en solo el 5 % de los segundos</div></div>
+  <div class="kpi"><div class="v">87 %</div><div class="l">del NOx viene de buses y camiones</div></div>
+  <div class="kpi"><div class="v">~100 µg/m³</div><div class="l">NOx medio aportado por la vía a 10 m (mañana típica)</div></div>
+  <div class="kpi"><div class="v">+17 %</div><div class="l">NOx extra en los 100 m de un paradero por las paradas de bus</div></div>
+</div>
+
+<h2>1. El tráfico late cada 120 segundos</h2>
+<p>Contamos los cruces por la línea principal segundo a segundo y medimos cuánto se parece el flujo a sí mismo desplazado en el tiempo
+  (autocorrelación). En las dos calzadas y hasta en la cicloruta aparece un pico claro a <b>119,8 s</b>: es el <b>ciclo de los semáforos</b>
+  de la zona. Los vehículos no llegan de forma uniforme: llegan en <b>pelotones</b> durante el verde y casi no pasa nadie en el rojo.
+  La corrida v3 (otro detector y otro seguimiento) da el mismo periodo (119,7 s), así que no es un artefacto del modelo.</p>
+<figure><img src="g1_autocorrelacion.png" alt="Autocorrelación del flujo con picos cada 120 segundos" width="792" height="374" loading="lazy">
+  <figcaption>Picos a 120, 240 y 360 s. La calzada lejana es la más regular (0,68); la cicloruta también sigue el ciclo, más débil (0,35).</figcaption></figure>
+<div class="tabla"><table>
+  <tr><th>Corriente</th><th>Vehículos</th><th>Periodo (s)</th><th>Fuerza del ciclo</th><th>Intervalos &lt; 2 s</th><th>Agrupamiento (10 s)</th></tr>
+  <tr><td>Calzada cercana (hacia la cámara)</td><td>2.624</td><td>119,3</td><td>0,54</td><td>57 %</td><td>2,2</td></tr>
+  <tr><td>Calzada lejana (alejándose)</td><td>3.828</td><td>119,8</td><td>0,68</td><td>75 %</td><td>2,9</td></tr>
+  <tr><td>Cicloruta central</td><td>968</td><td>120,3</td><td>0,35</td><td>34 %</td><td>1,9</td></tr>
+</table></div>
+<p style="font-size:14px">«Agrupamiento» = varianza ÷ media del conteo cada 10 s. Si los vehículos llegaran al azar valdría 1; valores de 2–3 indican pelotones.</p>
+
+<h3>Un ciclo promedio</h3>
+<p>Si doblamos toda la mañana sobre un ciclo de 120 s y promediamos, se ve la forma de cada pelotón. La calzada lejana se llena en
+  unos 10 s y sostiene ~2.800 veh/h durante medio ciclo; la cercana recibe su pelotón <b>unos 26 s después</b> (otro semáforo, otra fase).
+  Durante el rojo el flujo cae a menos de 200 veh/h. La emisión de NOx de la vía, por eso, <b>varía 12 veces</b> dentro de cada ciclo.</p>
+<figure><img src="g2_ciclo_promedio.png" alt="Perfil promedio de flujo y vehículos presentes dentro del ciclo de 120 s" width="792" height="374" loading="lazy">
+  <figcaption>Líneas continuas: flujo. Punteadas: vehículos presentes en la zona de medición.</figcaption></figure>
+<figure><img src="g3_estabilidad_ciclo.png" alt="Periodo estimado en ventanas de 20 minutos, entre 116 y 122 segundos" width="792" height="330" loading="lazy">
+  <figcaption>En ventanas de 20 min el periodo se mantiene entre 116 y 122 s y la fuerza entre 0,59 y 0,71: el plan semafórico no cambia en la mañana.</figcaption></figure>
+
+<h3>La mañana en bloques de 5 minutos</h3>
+<p>A escala de 5 min no hay una hora pico marcada entre 07:40 y 10:00: el flujo de la calzada lejana baja algo de ~1.900 a ~1.600 veh/h
+  y la cicloruta pierde la mitad de sus ciclistas después de las 08:00. La emisión sí oscila (0,3 a 0,8 mg de NOx por metro y segundo)
+  porque depende de <b>cuántos buses y camiones</b> pasan en cada bloque, no del total de vehículos.</p>
+<figure><img src="g4_tendencias.png" alt="Flujo, velocidad y emisión por bloques de 5 minutos" width="792" height="704" loading="lazy"></figure>
+<figure><img src="g5_diagrama_fundamental.png" alt="Flujo contra vehículos presentes por minuto" width="792" height="374" loading="lazy">
+  <figcaption>Cada punto es un minuto. La relación es casi lineal: la vía está en <b>flujo libre</b> casi toda la mañana (más vehículos presentes = más flujo).
+    Solo unos pocos minutos de la calzada cercana (abajo a la derecha: 2 vehículos presentes y menos de 1.000 veh/h) muestran la situación de
+    «flujo bajo con densidad alta» que mencionaba el grupo: buses en el paradero y colas cortas. Este día no hubo un trancón sostenido.</figcaption></figure>
+
+<h2>2. Emisión segundo a segundo</h2>
+<p>Cada vehículo que cruza aporta su factor de emisión (g/km, EMEP/EEA 2023 con normas colombianas y flota oficial del SITP para buses).
+  Sumando los vehículos de cada segundo se obtiene la <b>fuerza de la fuente lineal</b> Q (gramos por metro de vía y por segundo).
+  Q es muy intermitente: el 5 % de los segundos concentra el 54 % del NOx, casi siempre cuando pasa un bus o un camión.
+  Buses y camiones aportan el 87 % del NOx; carros y camionetas el 11 %; motos el 3 %.</p>
+
+<h2>3. Dispersión hacia la acera</h2>
+<p>Para pasar de emisión a concentración usamos un <b>modelo gaussiano de fuente lineal</b> (la familia de CALINE y R-LINE): cada calzada
+  es una línea de emisión, el viento lleva la contaminación hacia la acera cercana y la mezcla vertical crece con la distancia según
+  la estabilidad del aire (coeficientes urbanos de Briggs), partiendo de 1,5 m de mezcla inicial por la estela de los vehículos.
+  Cada segundo de emisión llega al receptor con el retardo del viento y algo suavizado. <b>No hay datos de viento</b>, así que calculamos
+  escenarios típicos de una mañana bogotana: estable con inversión térmica temprano, neutra a media mañana e inestable cuando calienta el sol.</p>
+<figure><img src="g6_decaimiento_distancia.png" alt="NOx aportado por la vía contra distancia para cinco escenarios" width="792" height="374" loading="lazy">
+  <figcaption>Concentración media 07:40–10:00 aportada por la vía (se suma al fondo urbano). Con aire estable y viento de 1 m/s es 3–4 veces mayor que con viento de 3 m/s.</figcaption></figure>
+<div class="tabla"><table>
+  <tr><th>Distancia al borde</th><th>Estable, 1 m/s</th><th>Neutra, 1,5 m/s</th><th>Inestable, 2 m/s</th><th>Neutra, 3 m/s</th><th>Mañana típica</th><th>PM2.5 mañana típica</th></tr>
+  <tr><td>5 m</td><td>212</td><td>105</td><td>61</td><td>52</td><td>119</td><td>1,7</td></tr>
+  <tr><td>10 m</td><td>188</td><td>86</td><td>48</td><td>43</td><td>101</td><td>1,4</td></tr>
+  <tr><td>20 m</td><td>148</td><td>62</td><td>33</td><td>31</td><td>75</td><td>1,1</td></tr>
+  <tr><td>50 m</td><td>86</td><td>33</td><td>17</td><td>17</td><td>42</td><td>0,6</td></tr>
+  <tr><td>100 m</td><td>51</td><td>19</td><td>10</td><td>9</td><td>24</td><td>0,3</td></tr>
+</table></div>
+<p style="font-size:14px">NOx en µg/m³ (como NO₂) y PM2.5 de escape en µg/m³; medias del periodo. Viento perpendicular a la vía hacia la acera cercana.</p>
+
+<h3>Qué vería un sensor de 10 segundos</h3>
+<p>Promediando el modelo cada 10 s, la serie junto a la vía es una sucesión de <b>picos de 200–450 µg/m³ cada 2 minutos</b>, uno por
+  pelotón, con valles casi en cero durante el rojo. El pulso de 120 s conserva más del 70 % de su amplitud hasta 50 m:
+  <b>debería verse en las mediciones de 10 s</b>, y es la huella más clara para cruzarlas con el conteo.</p>
+<figure><img src="g7_serie_receptor.png" alt="Serie modelada de NOx a 5, 20 y 50 metros entre 08:30 y 08:40" width="792" height="396" loading="lazy">
+  <figcaption>Línea fina: segundo a segundo. Escalones: media de 10 s. Los picos más altos coinciden con el paso de buses.</figcaption></figure>
+<figure><img src="g8_ciclo_visible.png" alt="Amplitud del ciclo de 120 s en la concentración contra la distancia" width="792" height="330" loading="lazy"></figure>
+
+<h2>4. Las paradas de bus: frenar, esperar y volver a arrancar</h2>
+<p>Detectamos <b>138 paradas de pasajeros</b> en la mañana (unas 60 por hora en los cuatro paraderos visibles), con una espera mediana
+  de 8,5 s. Para cada una estimamos el combustible con un modelo de potencia del bus (masa con pasajeros, rodadura, aire a 2.600 m)
+  durante el frenado, la espera en ralentí y el arranque medido en el video, y lo comparamos con pasar sin detenerse.
+  El exceso de combustible se convierte a NOx y PM2.5 con el factor de emisión de ese bus. Los 10 buses eléctricos no suman.</p>
+<figure><img src="g9_paradas_exceso.png" alt="NOx extra por parada separado en espera y arranque" width="792" height="374" loading="lazy">
+  <figcaption>Mediana: 1,05 g de NOx extra por parada. El 78 % viene del <b>arranque</b>: acelerar 16 toneladas desde cero exige 15–20 veces el consumo de ralentí.</figcaption></figure>
+<div class="tabla"><table>
+  <tr><th>Paradero</th><th>Calzada</th><th>Paradas/h</th><th>Espera media (s)</th><th>NOx extra (g)</th><th>NOx extra en sus 100 m</th><th>PM2.5 extra en sus 100 m</th></tr>
+  <tr><td>A (bahía cercana)</td><td>cercana</td><td>17,6</td><td>9,2</td><td>33,4</td><td>+17 %</td><td>+11 %</td></tr>
+  <tr><td>B</td><td>lejana</td><td>17,6</td><td>9,7</td><td>47,5</td><td>+18 %</td><td>+12 %</td></tr>
+  <tr><td>C1 (fondo)</td><td>cercana</td><td>11,1</td><td>8,8</td><td>17,6</td><td>+9 %</td><td>+6 %</td></tr>
+  <tr><td>C2 (fondo)</td><td>lejana</td><td>10,3</td><td>10,7</td><td>24,9</td><td>+9 %</td><td>+6 %</td></tr>
+</table></div>
+<p><b>Lo que significa para la calidad del aire:</b></p>
+<ul>
+  <li><b>En el tramo:</b> los 100 m alrededor de los paraderos A y B reciben un 17–18 % más de NOx que si los buses pasaran sin parar.
+    A 20 m o más se diluye entre el resto del tráfico.</li>
+  <li><b>En el andén del paradero:</b> quien espera el bus queda a pocos metros del tubo de escape. Con viento suave hacia el andén,
+    el modelo da del orden de <b>800 µg/m³ de NOx mientras el bus espera</b> y un promedio de <b>~3.000 µg/m³ durante los ~27 s</b>
+    que dura frenar, esperar y arrancar, frente a ~65 µg/m³ que aporta la vía en ese punto. Son picos muy cortos, pero
+    17 veces por hora por paradero: una <b>exposición alta y repetida</b> para los usuarios.</li>
+  <li><b>Por el arranque, no por la espera:</b> reducir la espera ayuda poco; lo que más pesa es volver a acelerar.
+    Los buses eléctricos (cero escape) y una conducción con arranque suave son las palancas más efectivas en el paradero.</li>
+  <li><b>Colas detrás del bus:</b> casi todas las paradas son en bahía o no frenan a otros vehículos; el ralentí extra de los carros detenidos detrás es despreciable aquí (0,04 g de NOx en toda la mañana).</li>
+</ul>
+
+<h2>Supuestos y límites</h2>
+<div class="nota">
+<ul style="margin:0">
+  <li><b>Sin meteorología medida:</b> los valores absolutos dependen del viento y la estabilidad; los escenarios dan el rango. Con datos de viento de la estación cercana el modelo se puede correr hora a hora.</li>
+  <li><b>Incrementos sobre el fondo:</b> el modelo da lo que aporta esta vía; el sensor mide además el fondo urbano.</li>
+  <li><b>Sin química ni edificios:</b> NOx como NO₂ total (sin la conversión NO→NO₂ por ozono) y sin efecto de cañón urbano, que en una vía con edificios altos subiría las concentraciones.</li>
+  <li><b>PM2.5 solo de escape:</b> frenos, llantas y polvo resuspendido no están incluidos y suelen ser de magnitud parecida o mayor.</li>
+  <li><b>Geometría supuesta:</b> centros de calzada a 5, 12 y 20 m del borde cercano; mezcla inicial 1,5 m.</li>
+  <li><b>Paradas:</b> el NOx en arranque puede ser mayor que lo que da el consumo (transitorios, catalizador SCR frío); el valor es central, no máximo. La concentración en el andén supone pluma estacionaria: es una cota superior del orden de magnitud.</li>
+  <li><b>Conteo de motos:</b> la corrida v2 subcuenta motos (la v3 cuenta un 55 % más). Afecta poco al NOx (motos = 3 %) pero algo más al PM2.5.</li>
+</ul>
+</div>
+
+<h2>Cómo usarlo con las mediciones de 10 s</h2>
+<ol>
+  <li>Alinear la hora del sensor con la del video y correlacionar la concentración medida con <code>concentracion_10s_manana_tipica.csv</code> (o con Q de <code>emision_1s.csv</code>) a distintos desfases: el desfase del máximo da el tiempo de transporte y, con la distancia, la velocidad efectiva del viento.</li>
+  <li>Buscar el pulso de 120 s en el espectro de la medición: su amplitud indica cuánto de lo medido es tráfico local.</li>
+  <li>Ajustar por regresión: medido ≈ fondo + k · modelado. El factor k calibra el escenario meteorológico y permite separar el aporte de la vía y el de las paradas.</li>
+</ol>
+
+<h2>Descargas</h2>
+<div class="dl">
+  <a href="periodicidad_corrientes.csv" download>periodicidad_corrientes.csv<small>Periodo, fuerza del ciclo y pelotones por corriente</small></a>
+  <a href="periodo_ventanas_20min.csv" download>periodo_ventanas_20min.csv<small>Estabilidad del ciclo en la mañana</small></a>
+  <a href="perfil_ciclo.csv" download>perfil_ciclo.csv<small>Flujo, presencia y emisión dentro del ciclo de 120 s</small></a>
+  <a href="tendencia_5min.csv" download>tendencia_5min.csv<small>Flujo, velocidad, presencia y emisión cada 5 min</small></a>
+  <a href="emision_1s.csv" download>emision_1s.csv<small>Fuente lineal Q por segundo (NOx, PM2.5, CO₂; NOx por grupo)</small></a>
+  <a href="dispersion_receptores.csv" download>dispersion_receptores.csv<small>Concentraciones por escenario y distancia</small></a>
+  <a href="concentracion_10s_manana_tipica.csv" download>concentracion_10s_manana_tipica.csv<small>Serie modelada de 10 s a 3–100 m</small></a>
+  <a href="paradas_emisiones.csv" download>paradas_emisiones.csv<small>Cada parada: espera, arranque, combustible y NOx/PM extra</small></a>
+  <a href="paradas_por_zona_impacto.csv" download>paradas_por_zona_impacto.csv<small>Impacto por paradero</small></a>
+  <a href="resumen.json" download>resumen.json<small>Cifras clave y todos los supuestos</small></a>
+</div>
+<p style="font-size:14px;margin-top:20px">Código: <code>vialab/patrones_dispersion.py</code>. Método completo en <a href="/metodologia/">Metodología</a>.</p>
+</main>
+</body>
+</html>

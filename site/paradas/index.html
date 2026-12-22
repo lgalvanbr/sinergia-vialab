@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>if (!location.pathname.endsWith("/") && !location.pathname.endsWith(".html")) location.replace(location.pathname + "/" + location.search + location.hash);</script>
+<title>Paradas de buses</title>
+<script src="/nav.js?v=20261216d" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uplot@1.6.30/dist/uPlot.min.css">
+<script src="https://cdn.jsdelivr.net/npm/uplot@1.6.30/dist/uPlot.iife.min.js"></script>
+<script src="/csvdl.js?v=20261210"></script>
+<style>
+:root { color-scheme: light; --bg: #f4f4f2; --surface: #fcfcfb; --surface-2: #f0efeb; --border: #e2e1dc; --text: #0b0b0b;
+  --text-2: #52514e; --muted: #8a8984; --grid: #ecebe7; --accent: #2a78d6;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; --s6: #008300; --s7: #6250d6; --s8: #e34948; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; --bg: #111110; --surface: #1a1a19;
+  --surface-2: #232321; --border: #2c2c2a; --text: #f0efec; --text-2: #c3c2b7; --muted: #8d8c86; --grid: #262624; --accent: #3987e5;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #008300; --s7: #9085e9; --s8: #e66767; } }
+:root[data-theme="dark"] { color-scheme: dark; --bg: #111110; --surface: #1a1a19; --surface-2: #232321; --border: #2c2c2a;
+  --text: #f0efec; --text-2: #c3c2b7; --muted: #8d8c86; --grid: #262624; --accent: #3987e5;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #008300; --s7: #9085e9; --s8: #e66767; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { padding: 18px 24px 4px; }
+h1 { font-size: 21px; margin: 0 0 4px; font-weight: 700; }
+.lead { color: var(--text-2); margin: 0; max-width: 1000px; }
+main { padding: 12px 24px 40px; display: grid; gap: 16px; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; min-width: 0; }
+.full { grid-column: 1 / -1; }
+.card h2 { font-size: 13px; font-weight: 650; margin: 0 0 4px; color: var(--text-2); text-transform: uppercase; letter-spacing: .04em; }
+.card .note { color: var(--muted); font-size: 12px; margin: 4px 0 8px; }
+.card img { width: 100%; border-radius: 8px; display: block; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 13px; }
+td, th { padding: 5px 6px; border-bottom: 1px solid var(--grid); text-align: right; vertical-align: top; }
+td:first-child, th:first-child, td.l, th.l { text-align: left; }
+th { color: var(--muted); font-weight: 600; font-size: 12px; }
+.scroll { overflow: auto; max-height: 520px; }
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.kpis > div { background: var(--surface-2); border-radius: 10px; padding: 8px 10px; }
+.kpis b { display: block; font-size: 24px; font-variant-numeric: tabular-nums; }
+.kpis span { color: var(--text-2); font-size: 12px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--text-2); margin-top: 8px; }
+.legend i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.seg button { border: 0; background: none; color: var(--text-2); padding: 5px 11px; font: inherit; font-size: 13px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0 10px; }
+.filters label { color: var(--muted); font-size: 12px; margin-left: 6px; }
+.tag { display: inline-block; border-radius: 6px; padding: 0 6px; font-size: 12px; white-space: nowrap; }
+.t-parada_pasajeros { background: color-mix(in srgb, var(--s3) 22%, transparent); }
+.t-detencion_trafico { background: color-mix(in srgb, var(--s8) 22%, transparent); }
+.t-dudosa { background: color-mix(in srgb, var(--s4) 25%, transparent); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.rev { background: var(--surface-2); border-radius: 10px; padding: 8px; font-size: 12.5px; border: 2px solid transparent; }
+.rev.hecho { border-color: var(--s3); }
+.rev video { width: 100%; border-radius: 6px; background: #000; display: block; aspect-ratio: 16/9; }
+.rev .meta { margin: 6px 0; color: var(--text-2); }
+.rev .ev { color: var(--muted); font-size: 11.5px; }
+.rev .btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.rev .btns button { flex: 1; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 7px; padding: 5px 4px; cursor: pointer; font: inherit; font-size: 12px; }
+.rev .btns button.on[data-e="parada"] { background: var(--s3); color: #fff; border-color: var(--s3); }
+.rev .btns button.on[data-e="trafico"] { background: var(--s8); color: #fff; border-color: var(--s8); }
+.rev .btns button.on[data-e="falso"] { background: var(--muted); color: #fff; border-color: var(--muted); }
+.err { color: var(--s8); font-size: 12px; min-height: 1em; }
+.pager { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+.pager button { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 7px; padding: 4px 10px; cursor: pointer; }
+.u-legend { font-size: 12px; color: var(--text-2); } .uplot { font-family: inherit; }
+a { color: var(--accent); }
+ul.m { margin: 4px 0 0 18px; padding: 0; color: var(--text-2); }
+@media (max-width: 950px) { main { grid-template-columns: 1fr; padding: 0 16px 32px; } header { padding-left: 16px; padding-right: 16px; } .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Paradas y detenciones de buses</h1>
+  <p class="lead">Cada vez que un bus (SITP, TransMilenio, buseta) se queda quieto al menos 2 s entre las 07:40 y las 10:00 del 8 de septiembre de 2023.
+    La página agrupa esas detenciones por zona, propone si fueron <b>paradas para recoger o dejar pasajeros</b> o <b>detenciones por tráfico o semáforo</b>
+    y deja cada caso en video para revisarlo a mano. Los segundos detenidos son tiempo de motor en ralentí, un dato útil para estimar emisiones.</p>
+</header>
+<main>
+  <section class="card full">
+    <div class="kpis" id="kpis"></div>
+  </section>
+
+  <section class="card">
+    <h2>Zonas de detención en la escena</h2>
+    <p class="note">Cada círculo es una detención, con tamaño proporcional a su duración. Color: <span style="color:var(--s3)">verde</span> parada de pasajeros,
+      <span style="color:var(--s8)">rojo</span> tráfico o semáforo, <span style="color:var(--s4)">amarillo</span> dudosa. En celeste, las bahías demarcadas con achurado.</p>
+    <img src="escena_paradas.jpg" alt="Escena con las zonas de detención de buses">
+  </section>
+  <section class="card">
+    <h2>Zonas</h2>
+    <div class="scroll"><table id="t-zonas"></table></div>
+    <p class="note" id="zona-c"></p>
+  </section>
+
+  <section class="card">
+    <h2>Tiempo detenido: histograma</h2>
+    <p class="note">Eventos por intervalo de 2 s, apilados según la clasificación propuesta.</p>
+    <div id="c-hist"></div>
+  </section>
+  <section class="card">
+    <h2>Por tipo de bus</h2>
+    <p class="note">El tipo sale de la ficha técnica de cada vehículo, que estimó un modelo de visión. Los «TransMilenio articulado» que paran en las zonas A y B son casi todos buses duales rojo/verde <b>rígidos</b>, no articulados: conviene revisarlo antes de asignarles factores de emisión.</p>
+    <table id="t-tipo"></table>
+  </section>
+
+  <section class="card full">
+    <h2>Línea de tiempo de la mañana</h2>
+    <p class="note">Segundos de bus detenido por cada 5 min, apilados por zona.</p>
+    <div id="c-tl"></div>
+  </section>
+
+  <section class="card full">
+    <h2>Actividad relevante para emisiones (ralentí y arrancadas)</h2>
+    <p class="note">Aquí solo se reporta la <b>actividad</b>: segundos de ralentí y arrancadas, con su aceleración media durante los primeros 5 s después de arrancar.
+      No se aplica ningún factor de emisión de ralentí: hace falta uno en g/h por tecnología, sacado por ejemplo del modo de operación «idle» (opMode 1) de MOVES para bus urbano diésel Euro V
+      o de mediciones a bordo (PEMS) en la flota SITP o TransMilenio. Los buses eléctricos no emiten por el escape aunque estén detenidos.</p>
+    <div class="scroll"><table id="t-act"></table></div>
+  </section>
+
+  <section class="card full">
+    <h2>Eventos</h2>
+    <div class="filters"><label>Zona</label><div class="seg" id="f-zona"></div><label>Clasificación</label><div class="seg" id="f-cls"></div></div>
+    <div class="scroll"><table id="t-ev"></table></div>
+  </section>
+
+  <section class="card full" id="revision">
+    <h2>Revisión humana</h2>
+    <p class="note">Mira cada clip (unos 8 a 12 s, con la caja del bus en rojo mientras está detenido) y marca qué pasó. Las respuestas se guardan en el servidor, en <code>revision/paradas.json</code>.
+      Cuenta como <b>parada de pasajeros</b> cuando el bus se detiene solo y los demás siguen; como <b>detenido por tráfico</b> cuando está en una cola o en el semáforo; y como <b>falso</b> cuando no es un bus o en realidad no se detuvo.</p>
+    <div class="filters"><label>Zona</label><div class="seg" id="r-zona"></div><label>Estado</label><div class="seg" id="r-est"></div></div>
+    <div class="err" id="r-err"></div>
+    <div class="grid" id="r-grid"></div>
+    <div class="pager"><button id="r-prev">←</button><span id="r-pag"></span><button id="r-next">→</button></div>
+  </section>
+
+  <section class="card full">
+    <h2>Método y limitaciones</h2>
+    <ul class="m" id="metodo">
+      <li><b>Punto de apoyo:</b> es el centro del borde inferior de la caja, suavizado con una mediana de 0,45 s. La velocidad se calcula con el desplazamiento entre t−0,5 s y t+0,5 s.</li>
+      <li><b>Escala en m/s:</b> la regla de marcas de carril de la escena solo es confiable cerca de la cámara; al fondo la perspectiva comprime el movimiento. Por eso cada franja de 10 px de altura tiene su propia escala longitudinal:
+        el percentil 85 de la velocidad en px/s de los carros en esa franja, dividido por el percentil 85 de su velocidad medida con la regla (unos 38 a 40 km/h).
+        Donde hay cola, ese percentil baja y la velocidad queda sobreestimada, así que el criterio de «detenido» es conservador. Al fondo (menos de 4 px/m) la resolución no alcanza
+        para medir bien la velocidad; esos eventos van marcados y su clasificación se apoya en la revisión visual de la zona.</li>
+      <li><b>Detenido:</b> velocidad menor que 1 m/s (3,6 km/h) durante al menos 2 s. Dos tramos se unen si los separa 1 s o menos de avance lento (menos de 2,5 m/s).
+        También se unen los fragmentos del mismo bus cuando el seguimiento le cambió de ID: a menos de 25 px y con una pausa de 3 s o menos.</li>
+      <li><b>Zonas:</b> se forman agrupando la posición mediana de las detenciones (enlace simple, 45 px en el espacio (x, 2y)). Los grupos de menos de 5 eventos quedan como «dispersa».</li>
+      <li><b>Evidencia:</b> se toma de los demás vehículos de la misma calzada, con cinemática por segundo. Se miden tres cosas: los detenidos detrás del bus (aguas arriba, hasta 4 anchos de caja), los vehículos que lo pasan mientras está quieto
+        y la velocidad de la franja durante la detención frente a la de los 2 minutos anteriores y posteriores.</li>
+      <li><b>Bahía:</b> los polígonos se trazaron a mano sobre el achurado. Como el punto de apoyo es el lado del bus más cercano a la cámara, un bus que se ve en el carril de al lado puede tener parte de la carrocería dentro de la bahía.</li>
+      <li>El tipo de bus y el combustible vienen de la ficha que estimó un modelo de visión. Puede confundir buses duales rígidos con articulados y no siempre detecta los eléctricos.</li>
+    </ul>
+  </section>
+</main>
+<script>
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const $ = id => document.getElementById(id);
+const nf = (x, d = 0) => x == null || Number.isNaN(x) ? "–" : (+x).toLocaleString("es-CO", { maximumFractionDigits: d, minimumFractionDigits: d });
+const CLS = { parada_pasajeros: "Parada de pasajeros", detencion_trafico: "Tráfico/semáforo", dudosa: "Dudosa" };
+const CLSC = { parada_pasajeros: "--s3", detencion_trafico: "--s8", dudosa: "--s4" };
+const EST = { parada: "Parada de pasajeros", trafico: "Detenido por tráfico", falso: "Falso" };
+const ZC = ["--s1", "--s2", "--s3", "--s5", "--s7", "--muted", "--s4", "--s6"];
+let D, REV = {}, plots = [], st = { zona: "", cls: "", rz: "", re: "", pag: 0 };
+const T0 = Date.parse("2023-09-08T07:40:00");
+const fmt = s => new Date(T0 + s * 1000).toTimeString().slice(0, 5);
+function seg(id, opts, key, cb) { const el = $(id); el.innerHTML = "";
+  for (const [l, v] of opts) { const b = document.createElement("button"); b.textContent = l; b.setAttribute("aria-pressed", st[key] === v);
+    b.onclick = () => { st[key] = v; seg(id, opts, key, cb); cb(); }; el.appendChild(b); } }
+const zonas = () => [...new Set(D.eventos.map(e => e.zona))].sort((a, b) => a === "dispersa" ? 1 : b === "dispersa" ? -1 : a.localeCompare(b));
+function kpis() {
+  const E = D.eventos, n = E.length, s = E.reduce((a, e) => a + e.s, 0);
+  const pc = c => 100 * E.filter(e => e.cls === c).length / n;
+  const elec = E.filter(e => e.comb === "electrico").reduce((a, e) => a + e.s, 0);
+  $("kpis").innerHTML = `<div><b>${nf(n)}</b><span>detenciones ≥ 2 s (${nf(D.n_tracks_bus)} tracks de bus)</span></div>
+    <div><b>${nf(s / 60, 1)} min</b><span>bus detenido en total; ${nf(elec / 60, 1)} min de buses eléctricos</span></div>
+    <div><b>${nf(pc("parada_pasajeros"))} %</b><span>paradas de pasajeros (propuesta)</span></div>
+    <div><b>${nf(pc("detencion_trafico"))} % · ${nf(pc("dudosa"))} %</b><span>tráfico/semáforo · dudosas</span></div>`;
+}
+function tablas() {
+  const Z = D.zonas_def;
+  $("t-zonas").innerHTML = `<tr><th>Zona</th><th class="l">Qué es</th><th>Eventos</th><th>Mediana s</th><th>p90 s</th><th>Máx s</th><th>% en bahía</th><th>% parada</th><th>% tráfico</th><th>Cola detrás (media)</th><th>Lo pasan (media)</th></tr>` +
+    D.zonas.map(z => `<tr><td><b>${z.zona}</b></td><td class="l">${Z[z.zona] ? Z[z.zona].nombre : "Detenciones aisladas en el carril (cola detrás de otro bus o tráfico)"}</td><td>${z.n_eventos}</td><td>${nf(z.mediana_s, 1)}</td><td>${nf(z.p90_s, 1)}</td>
+      <td>${nf(z.max_s, 1)}</td><td>${nf(z.pct_en_bahia)}</td><td>${nf(z.pct_parada)}</td><td>${nf(z.pct_trafico)}</td><td>${nf(z.cola_detras_media, 2)}</td><td>${nf(z.pasan_media, 2)}</td></tr>`).join("");
+  $("zona-c").innerHTML = `<b>¿Qué era la «zona C» del análisis preliminar?</b> Al fondo de la imagen (x 200–380, y 190–230) hay tres sitios distintos. <b>C1</b>: ${Z.C1.evidencia}. <b>C2</b>: ${Z.C2.evidencia}. <b>C3</b>: ${Z.C3.evidencia}.
+    En el análisis preliminar el umbral de 6 px/s equivalía al fondo a varios m/s, así que muchos buses que en realidad avanzaban despacio contaban como detenidos.`;
+  $("t-tipo").innerHTML = `<tr><th>Tipo</th><th>Eventos</th><th>Ralentí s</th><th>Mediana s</th><th>p90 s</th><th>% parada</th><th>% tráfico</th></tr>` +
+    D.por_tipo.map(t => `<tr><td>${t.tipo_nombre}</td><td>${t.eventos}</td><td>${nf(t.ralenti_s)}</td><td>${nf(t.mediana_s, 1)}</td><td>${nf(t.p90_s, 1)}</td><td>${nf(t.pct_parada)}</td><td>${nf(t.pct_trafico)}</td></tr>`).join("");
+  $("t-act").innerHTML = `<tr><th>Zona</th><th class="l">Tipo</th><th class="l">Escape</th><th>Eventos</th><th>Ralentí s</th><th>Mediana s</th><th>Arrancadas medidas</th><th>Aceleración de arranque, mediana (m/s²)</th></tr>` +
+    D.actividad.map(a => `<tr><td>${a.zona}</td><td class="l">${a.tipo_nombre}</td><td class="l">${a.escape === "cero_escape" ? "eléctrico" : "combustión"}</td><td>${a.eventos}</td><td>${nf(a.ralenti_s)}</td><td>${nf(a.mediana_s, 1)}</td><td>${a.arrancadas}</td><td>${nf(a.a_arranque_mediana_ms2, 2)}</td></tr>`).join("");
+}
+function eventos() {
+  const E = D.eventos.filter(e => (!st.zona || e.zona === st.zona) && (!st.cls || e.cls === st.cls));
+  $("t-ev").innerHTML = `<tr><th>Evento</th><th class="l">Video · track</th><th>Zona</th><th>Llegada</th><th>Salida</th><th>Detenido s</th><th class="l">Bahía</th><th class="l">Tipo</th><th class="l">Combustible</th>
+    <th class="l">Clasificación</th><th>Cola detrás</th><th>Lo pasan</th><th>Vel. franja (km/h)</th><th>Vel. base (km/h)</th><th class="l">Evidencia</th><th class="l">Revisión</th></tr>` +
+    E.map(e => `<tr><td><a href="#r-${e.id}" onclick="irA('${e.id}')">${e.id}</a></td><td class="l">${e.video.slice(0, 8)} · ${e.track}</td><td>${e.zona}</td><td>${e.lleg}</td><td>${e.sal}</td><td>${nf(e.s, 1)}</td>
+      <td class="l">${e.bahia ? "sí" : "no"}</td><td class="l">${e.tipo}</td><td class="l">${e.comb}</td><td class="l"><span class="tag t-${e.cls}">${CLS[e.cls]}</span></td><td>${e.cola}</td><td>${e.pasan}</td>
+      <td>${nf(e.vdur)}</td><td>${nf(e.vbase)}</td><td class="l" style="min-width:260px">${e.ev}${e.fondo ? " ⚠" : ""}</td><td class="l">${REV[e.id] ? EST[REV[e.id].estado] || REV[e.id].estado : ""}</td></tr>`).join("");
+}
+function opts(el, h, series, extra = {}) {
+  return Object.assign({ width: $(el).clientWidth || 600, height: h, series: [{}, ...series], cursor: { points: { show: false } },
+    axes: [{ stroke: css("--muted"), grid: { stroke: css("--grid") }, ticks: { show: false } },
+      { stroke: css("--muted"), grid: { stroke: css("--grid") }, ticks: { show: false }, size: 48 }] }, extra);
+}
+function graficas() {
+  plots.forEach(p => p.destroy()); plots = [];
+  const bars = uPlot.paths.bars({ size: [0.9, 60], gap: 1 });
+  // histograma 2 s
+  const B = 2, maxS = Math.min(60, Math.ceil(Math.max(...D.eventos.map(e => e.s)) / B) * B);
+  const xs = Array.from({ length: maxS / B }, (_, i) => i * B);
+  const order = ["parada_pasajeros", "detencion_trafico", "dudosa"];
+  const cnt = Object.fromEntries(order.map(c => [c, xs.map(() => 0)]));
+  for (const e of D.eventos) { const i = Math.min(xs.length - 1, Math.floor(e.s / B)); cnt[e.cls][i]++; }
+  let run = xs.map(() => 0); const cum = order.map(c => (run = run.map((v, i) => v + cnt[c][i]), run.slice()));
+  const ix = order.map((_, i) => i).reverse();
+  plots.push(new uPlot(opts("c-hist", 240, ix.map(i => ({ label: CLS[order[i]], fill: css(CLSC[order[i]]), width: 0, paths: bars, points: { show: false }, points: { show: false },
+    value: (u, v, s, k) => k == null ? "" : cnt[order[i]][k] })), { scales: { x: { time: false } },
+    series: [{ label: "Detenido (s)", value: (u, v) => v == null ? "" : `${v}–${v + B} s` }, ...ix.map(i => ({ label: CLS[order[i]], fill: css(CLSC[order[i]]), width: 0, paths: bars, points: { show: false }, points: { show: false },
+    value: (u, v, s, k) => k == null ? "" : cnt[order[i]][k] }))] }), [xs, ...ix.map(i => cum[i])], $("c-hist")));
+  // línea de tiempo 5 min
+  const Z = zonas(), N = 28, tx = Array.from({ length: N }, (_, i) => i * 300);
+  const zs = Object.fromEntries(Z.map(z => [z, tx.map(() => 0)]));
+  for (const e of D.eventos) { const i = Math.floor(e.sec / 300); if (i >= 0 && i < N) zs[e.zona][i] += e.s; }
+  run = tx.map(() => 0); const zc = Z.map(z => (run = run.map((v, i) => v + zs[z][i]), run.slice()));
+  const iz = Z.map((_, i) => i).reverse();
+  plots.push(new uPlot(opts("c-tl", 240, [], { scales: { x: { time: false } },
+    series: [{ label: "Hora", value: (u, v) => v == null ? "" : fmt(v) }, ...iz.map(i => ({ label: "Zona " + Z[i], fill: css(ZC[i % ZC.length]), width: 0, paths: bars, points: { show: false }, points: { show: false },
+      value: (u, v, s, k) => k == null ? "" : nf(zs[Z[i]][k], 1) + " s" }))],
+    axes: [{ values: (u, vs) => vs.map(fmt), stroke: css("--muted"), grid: { stroke: css("--grid") }, ticks: { show: false } },
+      { stroke: css("--muted"), grid: { stroke: css("--grid") }, ticks: { show: false }, size: 48, label: "s detenido" }] }), [tx, ...iz.map(i => zc[i])], $("c-tl")));
+}
+// ---------- revisión
+const PER = 24;
+function revLista() { return D.eventos.filter(e => (!st.rz || e.zona === st.rz) && (!st.re || (st.re === "pend" ? !REV[e.id] : REV[e.id] && REV[e.id].estado === st.re))); }
+function revRender() {
+  const L = revLista(), np = Math.max(1, Math.ceil(L.length / PER)); st.pag = Math.min(st.pag, np - 1);
+  $("r-pag").textContent = `página ${st.pag + 1} de ${np} · ${L.length} eventos · revisados ${Object.keys(REV).length} de ${D.eventos.length}`;
+  $("r-grid").innerHTML = L.slice(st.pag * PER, st.pag * PER + PER).map(e => { const r = REV[e.id] && REV[e.id].estado;
+    return `<div class="rev ${r ? "hecho" : ""}" id="r-${e.id}"><video src="${e.clip}" controls muted preload="none" playsinline loop></video>
+      <div class="meta"><b>${e.id}</b> · zona ${e.zona} · ${e.lleg}–${e.sal} · ${nf(e.s, 1)} s · ${e.tipo}<br>propuesta: <span class="tag t-${e.cls}">${CLS[e.cls]}</span></div>
+      <div class="ev">${e.ev}</div>
+      <div class="btns" data-id="${e.id}">${Object.entries(EST).map(([k, l]) => `<button data-e="${k}" class="${r === k ? "on" : ""}">${l}</button>`).join("")}</div></div>`; }).join("");
+  document.querySelectorAll("#r-grid video").forEach(v => { v.addEventListener("mouseenter", () => { if (v.preload === "none") { v.preload = "auto"; } }); });
+}
+async function marcar(id, estado) {
+  const nuevo = REV[id] && REV[id].estado === estado ? "pendiente" : estado;
+  try {
+    const r = await fetch("api/validacion", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ key: id, estado: nuevo, archivo: "paradas" }) });
+    if (!r.ok) throw new Error(`el servidor respondió ${r.status}`);
+    if (nuevo === "pendiente") delete REV[id]; else REV[id] = { estado: nuevo };
+    $("r-err").textContent = "";
+  } catch (err) {
+    $("r-err").textContent = `No se pudo guardar la revisión de ${id} (${err.message}). Es posible que el servidor todavía no acepte archivo="paradas". La marca queda solo en esta pestaña.`;
+    if (nuevo === "pendiente") delete REV[id]; else REV[id] = { estado: nuevo, local: true };
+  }
+  revRender(); eventos();
+}
+$("r-grid").addEventListener("click", ev => { const b = ev.target.closest("button[data-e]"); if (b) marcar(b.parentNode.dataset.id, b.dataset.e); });
+$("r-prev").onclick = () => { st.pag = Math.max(0, st.pag - 1); revRender(); };
+$("r-next").onclick = () => { st.pag++; revRender(); };
+window.irA = id => { st.rz = ""; st.re = ""; const L = revLista(); st.pag = Math.floor(L.findIndex(e => e.id === id) / PER); revFiltros(); revRender(); };
+function revFiltros() {
+  seg("r-zona", [["Todas", ""], ...zonas().map(z => [z, z])], "rz", () => { st.pag = 0; revRender(); });
+  seg("r-est", [["Todos", ""], ["Pendientes", "pend"], ...Object.entries(EST).map(([k, l]) => [l, k])], "re", () => { st.pag = 0; revRender(); });
+}
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(graficas, 200); });
+Promise.all([fetch("data_paradas.json", { cache: "no-store" }).then(r => r.json()),
+  fetch("revision/paradas.json", { cache: "no-store" }).then(r => r.ok ? r.json() : {}).catch(() => ({}))]).then(([d, rev]) => {
+  D = d; REV = rev || {};
+  kpis(); tablas(); graficas();
+  seg("f-zona", [["Todas", ""], ...zonas().map(z => [z, z])], "zona", eventos);
+  seg("f-cls", [["Todas", ""], ...Object.entries(CLS).map(([k, l]) => [l, k])], "cls", eventos);
+  eventos(); revFiltros(); revRender();
+});
+</script>
+</body>
+</html>

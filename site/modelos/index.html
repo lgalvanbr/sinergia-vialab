@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>if (!location.pathname.endsWith("/") && !location.pathname.endsWith(".html")) location.replace(location.pathname + "/" + location.search + location.hash);</script>
+<title>Comparar Detectores</title>
+<script src="/nav.js?v=20261216d" defer></script>
+<style>
+:root { color-scheme: light; --bg: #f4f4f2; --surface: #fcfcfb; --surface-2: #f0efeb; --border: #e2e1dc; --text: #0b0b0b;
+  --text-2: #52514e; --muted: #8a8984; --grid: #ecebe7; --accent: #2a78d6; --hl: #c026d3; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; --bg: #111110; --surface: #1a1a19;
+  --surface-2: #232321; --border: #2c2c2a; --text: #f0efec; --text-2: #c3c2b7; --muted: #8d8c86; --grid: #262624; --accent: #3987e5; --hl: #e879f9; } }
+:root[data-theme="dark"] { color-scheme: dark; --bg: #111110; --surface: #1a1a19; --surface-2: #232321; --border: #2c2c2a;
+  --text: #f0efec; --text-2: #c3c2b7; --muted: #8d8c86; --grid: #262624; --accent: #3987e5; --hl: #e879f9; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { padding: 18px 24px 6px; }
+h1 { font-size: 21px; margin: 0 0 4px; }
+.lead { color: var(--text-2); margin: 0; max-width: 1000px; }
+.ctl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 24px; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.seg button { border: 0; background: none; color: var(--text-2); padding: 6px 12px; font: inherit; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.btn { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 8px; padding: 6px 14px; font: inherit; cursor: pointer; }
+input[type=range] { flex: 1; min-width: 200px; accent-color: var(--accent); }
+.time { font-variant-numeric: tabular-nums; color: var(--text-2); min-width: 110px; }
+.vids { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 0 24px; }
+.vids figure { margin: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 8px; }
+.vids video { width: 100%; display: block; border-radius: 6px; background: #000; cursor: zoom-in; }
+.vids figcaption { font-size: 13px; color: var(--text-2); padding: 6px 2px 0; }
+.vids figcaption b { color: var(--text); }
+.pend { aspect-ratio: 16/9; display: grid; place-items: center; background: var(--surface-2); border-radius: 6px; color: var(--muted); text-align: center; padding: 12px; }
+main { padding: 16px 24px 40px; display: grid; gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; overflow-x: auto; }
+.card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--text-2); margin: 0 0 6px; }
+.note { color: var(--muted); font-size: 12.5px; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 13px; }
+td, th { padding: 6px 8px; border-bottom: 1px solid var(--grid); text-align: right; white-space: nowrap; }
+td:first-child, th:first-child { text-align: left; }
+th { color: var(--muted); font-weight: 600; font-size: 12px; }
+tr.best td { font-weight: 700; }
+.hl { color: var(--hl); font-weight: 700; }
+@media (max-width: 1000px) { .vids { grid-template-columns: 1fr; padding: 0 16px; } header, .ctl, main { padding-left: 16px; padding-right: 16px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Comparar detectores</h1>
+  <p class="lead">El mismo clip (08:10–08:13, con buses y motos) visto por tres modelos, sincronizados. En cada video, las cajas
+    <span class="hl">magenta</span> son objetos que ese modelo encuentra y el detector actual (YOLO11x) no. Debajo, la medición sobre 308 cuadros de toda la mañana.</p>
+</header>
+<div class="ctl">
+  <button class="btn" id="play">▶ Reproducir</button>
+  <input type="range" id="seek" min="0" max="180" step="0.05" value="0" aria-label="Posición del clip">
+  <span class="time" id="time">08:10:00</span>
+  <div class="seg" id="rate"></div>
+</div>
+<div class="vids" id="vids"></div>
+<main>
+  <section class="card"><h2>Qué se le escapa a cada modelo</h2>
+    <p class="note" id="nota-tabla"></p>
+    <table id="tabla"></table></section>
+  <section class="card"><h2>Cómo leerlo</h2>
+    <p class="note">"Recall" = de los objetos reales en la zona de recolección, qué porcentaje encontró ese modelo. Un objeto cuenta como real
+      si lo detectan al menos dos modelos o si una persona lo confirma en la revisión. Los objetos que solo vio un modelo quedan pendientes:
+      pueden ser hallazgos valiosos o falsos positivos, y cambian el resultado cuando se revisan.
+      <a href="/hub/revision_detecciones.html">Revisar la muestra de objetos que vio un solo modelo →</a></p></section>
+</main>
+<script>
+const MODELOS = [["yolo11x", "YOLO11x (actual)"], ["yolo26x", "YOLO26x"], ["locateanything", "NVIDIA LocateAnything-3B"]];
+const T0 = 8 * 3600 + 10 * 60;
+const fmt = s => { const t = T0 + s; return [Math.floor(t / 3600), Math.floor(t / 60) % 60, Math.floor(t % 60)].map(x => String(x).padStart(2, "0")).join(":"); };
+const $ = id => document.getElementById(id);
+let vids = [], rate = 1;
+async function existe(u) { try { const r = await fetch(u, { method: "HEAD" }); return r.ok; } catch { return false; } }
+(async () => {
+  const cont = $("vids");
+  for (const [m, n] of MODELOS) {
+    const fig = document.createElement("figure");
+    if (await existe(`${m}.mp4`)) {
+      fig.innerHTML = `<video src="${m}.mp4" muted preload="auto" playsinline></video><figcaption><b>${n}</b></figcaption>`;
+      vids.push(fig.querySelector("video"));
+      fig.querySelector("video").onclick = e => e.target.requestFullscreen?.();
+    } else fig.innerHTML = `<div class="pend">${n}<br>procesando…</div><figcaption><b>${n}</b></figcaption>`;
+    cont.appendChild(fig);
+  }
+  const master = () => vids[0];
+  $("play").onclick = () => { const p = master()?.paused; vids.forEach(v => p ? v.play() : v.pause()); $("play").textContent = p ? "❚❚ Pausar" : "▶ Reproducir"; };
+  $("seek").oninput = e => vids.forEach(v => v.currentTime = +e.target.value);
+  setInterval(() => { const m = master(); if (!m) return;
+    $("seek").value = m.currentTime; $("time").textContent = fmt(m.currentTime);
+    vids.slice(1).forEach(v => { if (Math.abs(v.currentTime - m.currentTime) > 0.15) v.currentTime = m.currentTime; }); }, 200);
+  const R = [["×0.25", 0.25], ["×0.5", 0.5], ["×1", 1], ["×2", 2], ["×4", 4]];
+  const segR = () => { $("rate").innerHTML = ""; R.forEach(([l, v]) => { const b = document.createElement("button"); b.textContent = l;
+    b.setAttribute("aria-pressed", rate === v); b.onclick = () => { rate = v; vids.forEach(x => x.playbackRate = v); segR(); }; $("rate").appendChild(b); }); };
+  segR();
+  // tabla
+  try {
+    const txt = await (await fetch("comparacion.csv", { cache: "no-store" })).text();
+    const [h, ...rows] = txt.trim().split("\n").map(l => l.split(","));
+    const NOM = { yolo11x: "YOLO11x (actual)", yolo26x: "YOLO26x", rfdetr_large: "RF-DETR Large", yolo11x_mosaico: "YOLO11x + mosaico", locateanything: "NVIDIA LocateAnything-3B" };
+    const cols = [["modelo", "Modelo"], ["ms_por_cuadro", "Tiempo/cuadro"], ["recall_total_%", "Recall total"], ["recall_motos_%", "Motos"],
+      ["recall_personas_%", "Personas"], ["recall_carros_%", "Carros"], ["recall_bus_camion_%", "Buses/camiones"], ["recall_cercana_%", "Zona cercana"],
+      ["recall_lejana_%", "Zona lejana"], ["recall_pequenos_%", "Objetos pequeños"], ["hallazgos_unicos", "Hallazgos únicos"]];
+    const idx = Object.fromEntries(h.map((c, i) => [c, i]));
+    $("tabla").innerHTML = `<tr>${cols.map(c => `<th>${c[1]}</th>`).join("")}</tr>` + rows.map((r, j) => `<tr class="${j === 0 ? "best" : ""}">${cols.map(([c]) => {
+      let v = r[idx[c]]; if (c === "modelo") v = NOM[v] || v; else if (c === "ms_por_cuadro") v = +v >= 1000 ? (v / 1000).toFixed(2) + " s" : Math.round(v) + " ms";
+      else if (c.startsWith("recall")) v = v ? v + " %" : "–"; return `<td>${v}</td>`; }).join("")}</tr>`).join("");
+    const meta = await (await fetch("comparacion_meta.json", { cache: "no-store" })).json().catch(() => null);
+    if (meta) $("nota-tabla").textContent = `${meta.cuadros} cuadros de toda la mañana · ${meta.reales} objetos reales · ${meta.pendientes} detectados por un solo modelo, pendientes de revisión.`;
+  } catch { $("tabla").innerHTML = "<tr><td>Comparación en proceso…</td></tr>"; }
+})();
+</script>
+</body>
+</html>

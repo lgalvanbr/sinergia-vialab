@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisión de Detecciones</title>
+<script src="/nav.js?v=20261216b" defer></script>
+<style>
+:root { color-scheme: light; --bg: #f4f4f2; --surface: #fcfcfb; --border: #e2e1dc; --text: #0b0b0b; --text-2: #52514e;
+  --muted: #8a8984; --accent: #2a78d6; --ok: #008300; --bad: #d03b3b; --unk: #b07800; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; --bg: #111110; --surface: #1a1a19;
+  --border: #2c2c2a; --text: #f0efec; --text-2: #c3c2b7; --muted: #8d8c86; --accent: #3987e5; --ok: #3aa83a; --bad: #e66767; --unk: #d9a21b; } }
+:root[data-theme="dark"] { color-scheme: dark; --bg: #111110; --surface: #1a1a19; --border: #2c2c2a; --text: #f0efec;
+  --text-2: #c3c2b7; --muted: #8d8c86; --accent: #3987e5; --ok: #3aa83a; --bad: #e66767; --unk: #d9a21b; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { padding: 16px 24px 4px; display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: baseline; }
+h1 { font-size: 20px; margin: 0; }
+.meta { color: var(--text-2); font-size: 13px; }
+.help { color: var(--muted); font-size: 12.5px; padding: 0 24px 12px; max-width: 900px; }
+kbd { border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; font: 12px ui-monospace, monospace; }
+.filters { padding: 0 24px 12px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.seg button { border: 0; background: none; color: var(--text-2); padding: 5px 11px; font: inherit; font-size: 13px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+main { padding: 0 24px 40px; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px; outline: none; display: flex; flex-direction: column; gap: 6px; }
+.card.sel, .card:focus-visible { box-shadow: 0 0 0 3px var(--accent); }
+.card[data-e="real"] { border-color: var(--ok); } .card[data-e="falso"] { border-color: var(--bad); } .card[data-e="no_se"] { border-color: var(--unk); }
+.card img { width: 100%; height: 220px; object-fit: contain; background: #000; border-radius: 6px; }
+.actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.actions button { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 8px; padding: 5px 10px; font: inherit; cursor: pointer; }
+.actions button[data-v="real"][aria-pressed="true"] { background: var(--ok); color: #fff; border-color: var(--ok); }
+.actions button[data-v="falso"][aria-pressed="true"] { background: var(--bad); color: #fff; border-color: var(--bad); }
+.actions button[data-v="no_se"][aria-pressed="true"] { background: var(--unk); color: #fff; border-color: var(--unk); }
+.status { margin-left: auto; font-size: 12px; color: var(--muted); }
+@media (max-width: 600px) { header, .help, .filters, main { padding-left: 16px; padding-right: 16px; } }
+</style>
+</head>
+<body>
+<header><h1>¿Es un objeto real?</h1><span class="meta" id="prog">Cargando…</span><a href="/modelos/">← comparar detectores</a></header>
+<p class="help">Cada imagen muestra en <b style="color:#c026d3">magenta</b> algo que solo UN modelo detectó. Si ahí hay de verdad un actor vial
+  (persona, bici, moto, carro, bus, camión, patineta), marca <b>Real</b>; si es sombra, poste, reflejo, una parte de otro vehículo o una caja que agrupa varios, marca <b>Falso</b>.
+  Teclado: <kbd>←</kbd>/<kbd>→</kbd> · <kbd>1</kbd> real · <kbd>2</kbd> falso · <kbd>3</kbd> no sé · <kbd>0</kbd> deshacer.</p>
+<div class="filters"><span class="meta">Modelo</span><div class="seg" id="f-mod"></div></div>
+<main id="grid"></main>
+<script>
+const NOM = { yolo11x: "YOLO11x", yolo26x: "YOLO26x", rfdetr_large: "RF-DETR", yolo11x_mosaico: "YOLO11x + mosaico", locateanything: "NVIDIA LocateAnything" };
+let ITEMS = [], VAL = {}, sel = 0, filtro = "todos";
+const vis = () => ITEMS.filter(i => filtro === "todos" || i.modelo === filtro);
+function prog() { const v = ITEMS.filter(i => VAL[i.key]); document.getElementById("prog").textContent =
+  `${v.length} de ${ITEMS.length} revisados · ${v.filter(i => VAL[i.key].estado === "real").length} reales · ${v.filter(i => VAL[i.key].estado === "falso").length} falsos`; }
+async function guardar(it, estado) {
+  const c = document.querySelector(`[data-key="${CSS.escape(it.key)}"]`), st = c.querySelector(".status"); st.textContent = "guardando…";
+  try { const r = await fetch("api/validacion", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ key: it.key, estado, archivo: "detecciones" }) }); if (!r.ok) throw new Error(r.status);
+    if (estado === "pendiente") delete VAL[it.key]; else VAL[it.key] = { estado }; st.textContent = "guardado"; pintar(c, it); prog();
+  } catch (e) { st.textContent = "no se pudo guardar (" + e.message + ")"; }
+}
+function pintar(c, it) { const e = VAL[it.key]?.estado || ""; c.dataset.e = e; c.querySelectorAll("[data-v]").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === e)); }
+function seg() { const el = document.getElementById("f-mod"); el.innerHTML = "";
+  [["Todos", "todos"], ...Object.entries(NOM).filter(([k]) => ITEMS.some(i => i.modelo === k)).map(([k, v]) => [v, k])].forEach(([l, v]) => {
+    const b = document.createElement("button"); b.textContent = l; b.setAttribute("aria-pressed", filtro === v); b.onclick = () => { filtro = v; sel = 0; seg(); draw(); }; el.appendChild(b); }); }
+function draw() { const g = document.getElementById("grid"); g.innerHTML = "";
+  vis().forEach((it, i) => { const c = document.createElement("article"); c.className = "card"; c.tabIndex = 0; c.dataset.key = it.key;
+    c.innerHTML = `<img src="${it.img}" alt="Posible ${it.clase} detectado solo por ${NOM[it.modelo]}" loading="lazy">
+      <div class="meta">Solo lo vio <b>${NOM[it.modelo]}</b> · dice: ${it.clase} · zona ${it.zona}</div>
+      <div class="actions"><button data-v="real">Real</button><button data-v="falso">Falso</button><button data-v="no_se">No sé</button><span class="status"></span></div>`;
+    c.querySelectorAll("[data-v]").forEach(b => b.onclick = () => guardar(it, b.dataset.v)); c.onfocus = () => { sel = i; marcar(); };
+    pintar(c, it); g.appendChild(c); }); marcar(); }
+function marcar() { document.querySelectorAll(".card").forEach((c, i) => c.classList.toggle("sel", i === sel)); }
+addEventListener("keydown", e => { const cs = [...document.querySelectorAll(".card")], it = vis()[sel]; if (!cs.length) return;
+  if (e.key === "ArrowRight") { sel = Math.min(sel + 1, cs.length - 1); cs[sel].focus(); e.preventDefault(); }
+  else if (e.key === "ArrowLeft") { sel = Math.max(sel - 1, 0); cs[sel].focus(); e.preventDefault(); }
+  else if (e.key === "1") guardar(it, "real"); else if (e.key === "2") guardar(it, "falso");
+  else if (e.key === "3") guardar(it, "no_se"); else if (e.key === "0") guardar(it, "pendiente"); });
+Promise.all([fetch("revision/det_items.json", { cache: "no-store" }).then(r => r.json()),
+  fetch("revision/detecciones.json", { cache: "no-store" }).then(r => r.ok ? r.json() : {}).catch(() => ({}))])
+  .then(([it, v]) => { ITEMS = it; VAL = v; prog(); seg(); draw(); });
+</script>
+</body>
+</html>

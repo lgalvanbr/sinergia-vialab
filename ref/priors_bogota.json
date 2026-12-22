@@ -1,0 +1,240 @@
+{
+  "_meta": {
+    "descripcion": "Priors del parque automotor de Bogotá (contexto 8-sep-2023) para la ficha técnica VLM y la asignación de norma de emisiones. Generado por investigación documental (agente 'parque automotor'), dic-2026.",
+    "informe": "/datos/20230908/resultados/investigacion/parque_automotor_bogota.md",
+    "convenciones": {
+      "confianza": "alta = cifra oficial leída en la fuente; media = cifra de prensa que cita fuente oficial/gremial, o dato oficial de otra fecha; baja = estimación del agente o dato no verificado",
+      "advertencia_general": "Parque REGISTRADO != tráfico OBSERVADO. ~30 % de los vehículos que circulan en Bogotá están matriculados fuera (SDM vía SHD). Las motos y los camiones están muy subrepresentados en el registro de Bogotá. Usar estos priors solo como prior débil; el prior de tráfico debe venir de aforos de la SDM o de etiquetas humanas del propio video."
+    }
+  },
+
+  "a_prevalencias": {
+    "parque_registrado_bogota": {
+      "total_aprox": {"valor": 2570000, "anio": 2023, "nota": "leído del Gráfico 1 (barra 2023 ~2,57-2,58 M); 2024 = 2,6 M (texto)", "fuente": "https://observatoriofiscal.shd.gov.co/sites/default/files/documentos_informacion_destacada/Primera%20Nota%20de%20Hacienda%20Distrital.pdf", "confianza": "media"},
+      "por_clase_frac": {
+        "automovil_campero_camioneta": {"valor": 0.80, "anio": 2024, "fuente": "https://observatoriofiscal.shd.gov.co/sites/default/files/documentos_informacion_destacada/Primera%20Nota%20de%20Hacienda%20Distrital.pdf", "confianza": "alta"},
+        "motocicleta": {"valor": 0.18, "anio": 2024, "fuente": "idem", "confianza": "alta"},
+        "buses_carga_maquinaria": {"valor": 0.02, "anio": 2024, "fuente": "idem", "confianza": "alta"}
+      },
+      "motos_registradas_bogota": {"valor": 511790, "anio": 2023, "nota": "RUNT: '10 ciudades con más motocicletas matriculadas en 2023' (parece stock acumulado por organismo de tránsito, no matrículas del año)", "fuente": "https://www.runt.gov.co/sites/default/files/documentos/Balance%20de%20cifras%20del%20sector%202023%20RUNT.pdf", "confianza": "media"},
+      "motos_municipios_vecinos": {"Funza": 373920, "Soacha": 296367, "anio": 2023, "nota": "muchas motos que circulan en Bogotá se matriculan en Funza/Soacha", "fuente": "https://www.runt.gov.co/sites/default/files/documentos/Balance%20de%20cifras%20del%20sector%202023%20RUNT.pdf", "confianza": "media"},
+      "matriculados_fuera_que_circulan": {"valor": 0.30, "fuente": "SDM (cámaras salvavidas) citada en https://observatoriofiscal.shd.gov.co/sites/default/files/documentos_informacion_destacada/Primera%20Nota%20de%20Hacienda%20Distrital.pdf", "confianza": "media"},
+      "matriculas_nuevas_bogota_fosiles_sin_motos": {"2023": 21775, "2024": 20508, "fuente": "Andemos vía SHD (Tabla 1)", "confianza": "alta"}
+    },
+    "parque_nacional_2023": {
+      "total": {"valor": 18952113, "fuente": "https://www.runt.gov.co/sites/default/files/documentos/Balance%20de%20cifras%20del%20sector%202023%20RUNT.pdf", "confianza": "alta"},
+      "motocicletas": {"valor": 11609028, "frac": 0.61, "confianza": "alta", "fuente": "idem"},
+      "vehiculos": {"valor": 7134588, "frac": 0.38, "confianza": "alta", "fuente": "idem"},
+      "maquinaria_remolques": {"valor": 208497, "frac": 0.01, "confianza": "alta", "fuente": "idem"},
+      "matriculas_iniciales_2023_por_combustible": {"gasolina": 812173, "diesel": 37592, "gasolina_electrico_hibrido": 27694, "electrico": 6297, "otros": 853, "total": 884609, "fuente": "idem", "confianza": "alta"},
+      "matriculas_iniciales_2023_por_clase": {"motocicleta": 678796, "camioneta": 99090, "automovil": 61902, "otras": 44821, "fuente": "idem", "confianza": "alta"}
+    },
+    "edad_media_parque_nacional_anios": {
+      "_nota": "Prensa (La República 5-abr-2024) citando MinMinas/ANDI; el periodo de referencia no es explícito",
+      "fuente": "https://www.larepublica.co/empresas/edad-promedio-del-parque-automotor-con-corte-a-2023-3834137",
+      "confianza": "media",
+      "volqueta": 30.84, "camion": 26.70, "bus": 26.34, "campero": 25.80, "buseta": 25.71, "microbus": 21.17,
+      "automovil": 19.33, "tractocamion": 17.79, "camioneta": 16.35, "motocicleta": 12.32
+    },
+    "rango_anio_prior_por_tipo": {
+      "_nota": "ESTIMACIÓN del agente a partir de edades medias nacionales y del hecho de que Bogotá tiene parque más nuevo que el promedio nacional (no verificado). Usar como prior débil para anio_min/anio_max cuando el VLM no da año.",
+      "confianza": "baja",
+      "automovil": {"p10": 2004, "mediana": 2013, "p90": 2021},
+      "camioneta_suv": {"p10": 2008, "mediana": 2016, "p90": 2022},
+      "taxi": {"p10": 2010, "mediana": 2015, "p90": 2021, "nota": "vida útil de taxis limitada por norma de reposición en Bogotá (no verificado en esta investigación)"},
+      "moto": {"p10": 2010, "mediana": 2017, "p90": 2022},
+      "camion_liviano": {"p10": 1995, "mediana": 2008, "p90": 2019},
+      "camion_pesado_volqueta": {"p10": 1985, "mediana": 2000, "p90": 2015},
+      "bus_troncal_tm": {"p10": 2012, "mediana": 2019, "p90": 2019},
+      "bus_zonal_sitp": {"p10": 2012, "mediana": 2015, "p90": 2022}
+    },
+    "top_marcas_automovil_parque_nacional_2023": {
+      "fuente": "https://www.larepublica.co/empresas/de-cada-10-carros-que-circulan-por-las-vias-de-colombia-tres-son-de-marca-chevrolet-3829154",
+      "base": "Asopartes/Centro Virtual de Negocios con datos RUNT, corte 2023; base implícita ~3,8-3,9 M automóviles",
+      "confianza": "media",
+      "marcas": [
+        {"marca": "Chevrolet", "unidades": 991147, "frac": 0.26, "lineas": ["Spark", "Swift", "Sail", "Sprint", "Aveo"]},
+        {"marca": "Renault", "unidades": 755512, "frac": 0.20, "lineas": ["Logan", "R9 Brío", "Twingo", "Sandero", "Megane"]},
+        {"marca": "Mazda", "unidades": 484960, "frac": 0.13, "lineas": ["Mazda 3", "323", "Mazda 2", "Allegro", "626"]},
+        {"marca": "Hyundai", "unidades": 294885, "frac": 0.08, "lineas": ["Atos", "i10", "Accent", "Grand i10", "Elantra"]},
+        {"marca": "Kia", "unidades": 244679, "frac": 0.06, "lineas": ["Picanto", "Rio", "Cerato", "Soul", "Sephia"]},
+        {"marca": "Nissan", "unidades": 208568, "frac": 0.05, "lineas": []},
+        {"marca": "Volkswagen", "unidades": 158753, "frac": 0.04, "lineas": []},
+        {"marca": "Ford", "unidades": 124935, "frac": 0.03, "lineas": []},
+        {"marca": "Daewoo", "unidades": 120593, "frac": 0.03, "lineas": []},
+        {"marca": "Fiat", "unidades": 75715, "frac": 0.02, "lineas": []},
+        {"marca": "otras", "unidades": 433282, "frac": 0.11, "lineas": []}
+      ],
+      "nota": "Clase automóvil: Toyota no aparece porque su parque es mayoritariamente camioneta/campero."
+    },
+    "ventas_nuevos_2023_livianos": {
+      "fuente": ["https://cambiocolombia.com/economia/articulo/2024/1/en-2023-se-vendieron-186826-carros-en-colombia-75769-menos-que-en-2022", "https://www.larepublica.co/economia/las-marcas-de-vehiculos-que-mas-compraron-los-colombianos-en-2023-3774732"],
+      "confianza": "media",
+      "total": 186826,
+      "marcas_lideres": ["Renault", "Toyota (25.940)", "Chevrolet (23.838)", "Mazda (17.583)", "Kia"],
+      "modelos_lideres": ["Renault Duster (~6.400 a nov)", "Toyota Corolla Cross (~5.350 a nov)", "Kia Picanto", "Mazda CX-30", "Mazda 2", "Renault Logan/Sandero/Stepway"],
+      "nota": "Ventas del año, no parque. Útil para vehículos 2022-2023 (recientes)."
+    },
+    "motos": {
+      "ventas_2023_total": {"andemos": 696360, "andi_fenalco": 678660, "confianza": "media", "fuente": ["https://www.elcarrocolombiano.com/industria/20-motos-mas-vendidas-de-colombia-durante-2023/", "https://www.larepublica.co/empresas/678-660-motocicletas-nuevas-se-vendieron-en-2023-3774991"]},
+      "marcas_ventas_2023": {"Yamaha": 127885, "Bajaj": 113207, "AKT": 109519, "Suzuki": 98817, "Honda": 67047, "otras_TVS_Hero_Victory_KTM_etc": "resto", "fuente": "https://www.larepublica.co/empresas/las-motos-mas-vendidas-en-el-pais-son-de-yamaha-bajaj-y-akt-3806061", "confianza": "media"},
+      "top_modelos_2023": {
+        "fuente": "https://www.elcarrocolombiano.com/industria/20-motos-mas-vendidas-de-colombia-durante-2023/",
+        "confianza": "media",
+        "lista": [
+          ["AKT NKD 125 (AK125NKD EIII)", 25608, 125], ["Suzuki GN 125", 22784, 125], ["Suzuki DR 150", 19392, 150],
+          ["Yamaha XTZ 125", 16261, 125], ["Bajaj CT100 KS Spoke", 15512, 100], ["Bajaj CT100", 14738, 100],
+          ["Yamaha XTZ 150", 14722, 150], ["Yamaha Crypton T115FI", 13267, 115], ["Yamaha NMAX 155", 11195, 155],
+          ["Bajaj Pulsar NS 200 FI", 10306, 200], ["TVS Raider 125", 9164, 125], ["AKT AK125", 9134, 125],
+          ["Bajaj CT100 ES Spoke", 8194, 100], ["Suzuki Gixxer 150", 8185, 155], ["Yamaha T115FI", 7270, 115],
+          ["AKT NKD 125", 7180, 125], ["Yamaha NMAX (GPD155-A)", 6823, 155], ["Bajaj Pulsar 200", 6234, 200],
+          ["Suzuki Gixxer FI ABS", 5998, 155], ["Yamaha FZ-S 150", 5989, 150]
+        ],
+        "nota": "[modelo, unidades, cilindraje_cc aprox (cc = estimación del agente por nombre de modelo)]"
+      },
+      "cilindraje": {"frac_menor_200cc": {"valor": 0.9, "confianza": "baja", "nota": "ESTIMACIÓN: los 20 modelos top son 100-200 cc"}},
+      "electricas": {
+        "ventas_2022": {"valor": 2688, "frac": 0.0033, "fuente": "https://www.larepublica.co/especiales/motolombia/las-ventas-de-motocicletas-hibridas-y-electricas-crecieron-tan-solo-0-2-el-ano-pasado-3531432", "confianza": "media"},
+        "ventas_2023_parcial": {"valor": 1556, "frac_reportada": 0.027, "nota": "El Tiempo/Andemos, corte no explícito; el 2,7 % probablemente es penetración dentro de un segmento, no del total de motos (1.556/~450.000 ≈ 0,3 %)", "fuente": "https://www.eltiempo.com/economia/sectores/estas-fueron-las-marcas-de-motos-mas-vendidas-en-colombia-en-agosto-808850", "confianza": "baja"},
+        "marcas": ["Starker (Auteco)", "NIU", "Super Soco (AKT)"],
+        "prior_frac_en_trafico": {"valor": 0.005, "rango": [0.002, 0.01], "confianza": "baja", "nota": "ESTIMACIÓN: <1 % de motos en circulación; coherente con memoria del proyecto (≈80 % de 'eléctricas' del VLM eran combustión). Patinetas y bicis eléctricas NO son motos y no tienen placa."}
+      }
+    },
+    "camiones": {
+      "ventas_marca_sep_2023": {"Foton": 218, "Chevrolet": 146, "International": 59, "JAC": 58, "Hino": 52, "fuente": "https://www.larepublica.co/empresas/como-esta-el-mercado-automotriz-de-los-camiones-en-colombia-3716105", "confianza": "media"},
+      "modelos_urbanos_comunes": {"lista": ["Chevrolet NHR/NKR/NPR (Isuzu)", "Foton Aumark/BJ", "JAC (HFC)", "Hino Dutro/serie 300 y 500", "Hyundai HD", "International 4300", "Kenworth T800/T370 (tractocamión/rígido)", "Freightliner", "Mercedes-Benz Atego", "Volvo FH/FM (tractocamión)"], "confianza": "baja", "nota": "ESTIMACIÓN del agente: marcas confirmadas por ventas; modelos concretos no verificados con cifra"},
+      "restriccion_mas_20_anios_bogota": {"valor": "Decreto 840 de 2019: restricción horaria para camiones de más de 20 años en toda la ciudad", "fuente": "https://bogota.gov.co/mi-ciudad/te-explicamos-el-decreto-840-de-2019-sobre-restricciones-camiones", "confianza": "media"}
+    }
+  },
+
+  "b_catalogo_buses_bogota": {
+    "_nota": "Estado aproximado a sep-2023. Flota TM/SITP jun-2024: troncal 2.201, alimentación 948, zonal 7.410 (https://bogota.gov.co/mi-ciudad/movilidad/transmilenio-en-bogota-personas-beneficiadas-flota-viajes-y-mas). Eléctricos ago-2023: 1.485 (https://bogota.gov.co/mi-ciudad/ambiente/en-bogota-ruedan-mas-de-25-mil-buses-de-bajas-emisiones-contaminantes). SITP Provisional desmontado dic-2021 (https://www.portafolio.co/negocios/empresas/transmilenio-desmonta-por-completo-al-sitp-provisional-559873).",
+    "troncal_tm": {
+      "color": "rojo",
+      "color_detalle": "carrocería completamente roja; biarticulados con frentes/colas amarillos o con diseño propio; duales con frente/cola gris (Wikipedia, confianza baja)",
+      "tipos": {
+        "articulado_gnv": {"longitud_m": 18, "chasis": "Scania K320 (GNV)", "carroceria": ["Marcopolo Gran Viale BRT", "Busscar"], "cantidad": 179, "anio_entrada": 2019, "combustible": "gnv", "norma": "Euro VI", "patio_lote": "Norte", "fuente": "https://bogota.gov.co/mi-ciudad/movilidad/buses-de-transmilenio ; https://www.portafolio.co/negocios/vehiculo/transmilenio-renueva-su-flota-asi-evolucionaron-sus-buses-articulados-y-biarticulados-500675", "confianza": "alta"},
+        "biarticulado_gnv": {"longitud_m": 27, "chasis": "Scania F340 (GNV), motor delantero-medio", "carroceria": ["Marcopolo Gran Viale BRT", "Busscar"], "cantidad": 562, "anio_entrada": "2019-2020", "combustible": "gnv", "norma": "Euro VI", "patio_lote": "Américas 260, Suba 130, Calle 80 112, Norte 60", "fuente": "https://bogota.gov.co/mi-ciudad/movilidad/buses-de-transmilenio", "confianza": "alta"},
+        "articulado_diesel_e5": {"longitud_m": 18, "chasis": "Volvo B340M", "carroceria": ["Superpolo (Marcopolo Superpolo)"], "cantidad": 298, "anio_entrada": 2019, "combustible": "diesel", "norma": "Euro V con filtro de partículas", "patio_lote": "Usme 96, Tunal Sur II 202", "fuente": "https://bogota.gov.co/mi-ciudad/movilidad/buses-de-transmilenio ; https://www.volvobuses.com/en/news/2018/nov/volvo-to-deliver-700-city-buses-to-bogota-colombia.html", "confianza": "alta"},
+        "biarticulado_diesel_e5": {"longitud_m": 27, "chasis": "Volvo B340M", "carroceria": ["Superpolo"], "cantidad": 402, "anio_entrada": 2019, "combustible": "diesel", "norma": "Euro V con filtro", "patio_lote": "Usme 164, Tunal Sur II 238", "fuente": "idem", "confianza": "alta"},
+        "fase_III_y_otros": {"descripcion": "Flota de fase III (Calle 26, Carrera 10, Soacha) y remanentes: articulados/biarticulados Volvo (B12M/B340M), Mercedes-Benz O500, híbridos diésel-eléctricos (~10 % de la troncal)", "anio_entrada": "2012-2015", "combustible": "diesel o hibrido_diesel", "norma": "Euro IV-V (estimación)", "cantidad_aprox": "~700 (diferencia 2.201 - 1.441; estimación)", "fuente": "https://cnnespanol.cnn.com/wp-content/uploads/2023/10/Estadisticas-de-oferta-y-demanda-del-Sistema-Integrado-de-Transporte-Publico-SITP-agosto-2023.pdf (informe TM ago-2023, troncal: Euro VI ~31 %, Euro V filtro ~30 %, híbrido ~10 %; texto del PDF parcialmente ilegible)", "confianza": "baja"},
+        "dual": {"longitud_m": 18, "descripcion": "articulado con puertas a ambos lados: izquierda (plataforma alta de estación) y derecha (paradero a nivel de andén); opera troncal + vías mixtas (p. ej. Carrera 7, Soacha)", "color": "rojo (frente/cola gris según Wikipedia)", "combustible": "diesel/hibrido en 2023 (eléctricos duales llegan desde 2026)", "fuente": "https://en.wikipedia.org/wiki/Integrated_Public_Transport_System_(Bogot%C3%A1) ; https://bogota.gov.co/mi-ciudad/movilidad/bogota-pone-rodar-50-buses-duales-articulados-electricos-en-2026", "confianza": "media"}
+      },
+      "rasgos_visuales": [
+        "rojo intenso, carril exclusivo central (separado por bordillo) y estaciones con plataforma alta",
+        "puertas de servicio en el costado IZQUIERDO, elevadas (piso alto, ~90 cm: estimación), sin escalones",
+        "articulado = 2 cuerpos con fuelle; biarticulado = 3 cuerpos, 2 fuelles, ~27 m",
+        "Scania F340 biarticulado GNV: cilindros de gas en el techo (abultamiento en techo) — rasgo de GNV (estimación visual, no verificado en fuente)",
+        "letrero frontal LED con código de ruta letra+número (p. ej. B28, F28)",
+        "en 2023 NO había troncales eléctricos en operación regular (primeros articulados eléctricos llegan en 2025-2026)"
+      ],
+      "prior_combustible_troncal_2023": {"gnv": 0.34, "diesel": 0.56, "hibrido_diesel": 0.10, "electrico": 0.0, "confianza": "media", "nota": "GNV = 741/2.201; híbrido según informe TM ago-2023; resto diésel"},
+      "prior_norma_troncal_2023": {"Euro VI": 0.34, "Euro V": 0.45, "Euro IV": 0.11, "hibrido": 0.10, "confianza": "baja"}
+    },
+    "alimentador_tm": {
+      "color": "verde",
+      "tipologia": "padrón ~12 m (algunos busetón)",
+      "puertas": "lado derecho, piso a nivel de andén",
+      "cantidad": {"valor": 948, "anio": 2024, "fuente": "https://bogota.gov.co/mi-ciudad/movilidad/transmilenio-en-bogota-personas-beneficiadas-flota-viajes-y-mas", "confianza": "media"},
+      "combustible": "diesel Euro IV-V, algunos eléctricos/GNV (estimación)",
+      "chasis_carroceria": "Mercedes-Benz OF/OH, Volvo B7R/B290R, Chevrolet/Hino; carrocerías Superpolo, Busscar, Marcopolo (estimación, no verificado)",
+      "fuente": "https://bogota.gov.co/mi-ciudad/movilidad/tipos-de-buses-de-transmilenio-bogota-troncal-zonal-y-mas-datos",
+      "confianza": "media (color alta)"
+    },
+    "zonal_sitp_urbano": {
+      "color": "azul (techo/franja blanca típicos: estimación)",
+      "tipologias": {
+        "padron": {"longitud_m": 12, "capacidad": 80, "puertas": "2-3 lado derecho (estimación)"},
+        "buseton": {"longitud_m": "~10-11 (estimación)", "capacidad": 50},
+        "buseta": {"longitud_m": "~8-9 (estimación)", "capacidad": "~40 (estimación)"},
+        "microbus": {"longitud_m": "~7 (estimación)", "capacidad": "~19 (estimación)"}
+      },
+      "cantidad": {"valor": 7410, "anio": 2024, "fuente": "https://bogota.gov.co/mi-ciudad/movilidad/transmilenio-en-bogota-personas-beneficiadas-flota-viajes-y-mas", "confianza": "media"},
+      "electricos": {"valor_ago_2023": 1485, "chasis": "BYD", "carroceria": ["Marcopolo/Superpolo (Cota)", "Busscar (anunciado)"], "tipos": "padrón 80 pax y busetón 50 pax (lote Green Móvil 2022: 271 busetones + 135 padrones)", "operadores": ["La Rolita (operador distrital, 195 eléctricos)", "Green Móvil (Fontibón)", "Mueve Fontibón", "patios Usme, Fontibón, etc."], "rasgos": "sin tubo de escape, rótulo '100% eléctrico'/'cero emisiones' en costados, logos BYD, carcasa de baterías en techo/trasera", "fuente": "https://bogota.gov.co/mi-ciudad/movilidad/bogota-1061-buses-electricos-y-el-patio-mas-grande-de-latinoamerica ; https://bogota.gov.co/mi-ciudad/ambiente/en-bogota-ruedan-mas-de-25-mil-buses-de-bajas-emisiones-contaminantes", "confianza": "alta (conteo), media (rasgos)"},
+      "prior_norma_zonal_ago_2023": {"Euro V": 0.43, "Euro VI GNV": 0.16, "electrico": 0.15, "Euro IV": 0.13, "Euro VI diesel": 0.03, "menor_a_Euro_IV": 0.09, "hibrido": 0.01, "fuente": "https://cnnespanol.cnn.com/wp-content/uploads/2023/10/Estadisticas-de-oferta-y-demanda-del-Sistema-Integrado-de-Transporte-Publico-SITP-agosto-2023.pdf (informe TM No. 87, extraído vía buscador; PDF no legible directamente)", "confianza": "baja-media", "nota": "eléctrico 15 % de ~7.400 = ~1.100; inconsistente con 1.485 si incluye alimentación/La Rolita; revisar"},
+      "chasis_diesel_tipicos": "Mercedes-Benz (OH 1626/OF 1721), Volvo B7R, Hino, Chevrolet NPR/FRR (busetas), Agrale; carrocerías Superpolo, Busscar, Marcopolo, Non Plus Ultra (ESTIMACIÓN, no verificado)",
+      "confianza": "media"
+    },
+    "zonal_complementario": {"color": "naranja", "fuente": "https://www.ambitojuridico.com/sites/default/files/BancoMedios/Archivos/comunicado-apartirdelaentradaenfuncionamientodelsitpdebogotalaimplementaciontotalseraen18meses-12.doc ; Wikipedia", "confianza": "media"},
+    "zonal_especial": {"color": "vinotinto", "fuente": "https://en.wikipedia.org/wiki/Integrated_Public_Transport_System_(Bogot%C3%A1)", "confianza": "baja"},
+    "no_sitp": {
+      "intermunicipal": "buses/busetas de empresas privadas (Soacha, Chía, Mosquera, Funza…), colores de empresa (no rojo/azul/verde uniformes); diésel, edad alta (estimación)",
+      "escolar": "amarillo con rótulo 'ESCOLAR' (norma nacional; no verificado en esta investigación)",
+      "especial_empresarial_turismo": "blancos u otros colores, logos de empresa",
+      "confianza": "baja"
+    },
+    "reglas_consistencia": [
+      {"si": "color rojo AND (articulado OR biarticulado)", "entonces": {"tipo": "bus_articulado_transmilenio", "servicio": "publico"}, "confianza": "alta"},
+      {"si": "biarticulado (3 cuerpos)", "entonces": {"tipo": "bus_articulado_transmilenio", "chasis_prior": {"Scania F340 GNV": 0.58, "Volvo B340M diesel": 0.42}}, "confianza": "media"},
+      {"si": "verde AND bus rígido", "entonces": {"servicio": "alimentador_tm", "tipo": "bus_urbano_sitp"}, "confianza": "alta"},
+      {"si": "azul AND bus rígido", "entonces": {"servicio": "zonal_sitp", "tipo": "bus_urbano_sitp o microbus_buseta"}, "confianza": "alta"},
+      {"si": "bus SITP con rótulo 'eléctrico' o logo BYD o sin tubo de escape", "entonces": {"combustible": "electrico", "marca": "BYD", "anio_min": 2020}, "confianza": "media"},
+      {"si": "articulado rojo", "entonces": {"combustible_prior": {"gnv": 0.38, "diesel": 0.62}, "nota": "en sep-2023 no había troncales eléctricos"}, "confianza": "media"},
+      {"si": "tipo == bus_articulado_transmilenio AND combustible == electrico", "entonces": "rechazar (no existían en 2023) → reasignar diesel/gnv", "confianza": "alta"}
+    ]
+  },
+
+  "c_normas_colombia": {
+    "_uso": "Reemplaza EU_LDV/EU_HDV/EU_MOTO de emisiones.py. Formato [(anio_modelo_max, nivel_euro)], nivel 0 = pre-Euro. 'legal_minimo' = lo que exigía la norma para vehículos NUEVOS fabricados/importados ese año; 'probable' = ESTIMACIÓN del agente de la tecnología real (muchos modelos importados superaban el mínimo). Recomendado: usar 'probable' como valor central y 'legal_minimo' como cota pesimista.",
+    "instrumentos": [
+      {"norma": "Res. 910 de 2008 (MAVDT)", "contenido": "Desde año modelo 2010: livianos gasolina US Tier 1 o Euro 2; pesados diésel US 1996 o Euro II; motos ECE R-40 desde 2009 (≈Euro 1) y desde 1-ene-2011 límites ≈Euro 2 (CO 5,5; HC 1,2/1,0; NOx 0,3 g/km)", "fuente": "https://normas.cra.gov.co/Gestor/Docs/resolucion_minambientevdt_0910_2008.htm ; https://dieselnet.com/standards/co", "confianza": "alta"},
+      {"norma": "Res. 1111 de 2013 (MADS)", "contenido": "Diésel livianos Euro 4/Tier 2 y pesados Euro IV (o Euro V con OBD / EPA 2010); vigencia 09-2013 según DieselNet, 15-ene-2015 según Cancillería; GNV/GLP pesados Euro IV", "fuente": "https://dieselnet.com/standards/co ; https://www.transportpolicy.net/standard/colombia-hdv-emissions/", "confianza": "media (fecha discrepante)"},
+      {"norma": "Ley 1972 de 2019", "contenido": "Diésel nuevos Euro VI desde 1-ene-2023; motos nuevas Euro 3 desde 1-ene-2021; todo el parque diésel Euro VI a 2035", "fuente": "Res. 762/2022 considerandos (https://www.minambiente.gov.co/wp-content/uploads/2022/09/Resolucion-762-de-2022.pdf)", "confianza": "alta"},
+      {"norma": "Res. 762 de 2022 (MADS)", "contenido": "Deroga Res. 910/2008. Gasolina livianos: Euro 4 (Tabla 13) a partir de 12 meses de vigencia (vigencia 8-ago-2022 → ~ago-2023). Diésel livianos Euro 6 (Tabla 20) desde 1-ene-2023. Pesados diésel Euro VI (Tabla 22, WHSC/WHTC) desde 1-ene-2023; Euro V+OBD equivalente hasta 31-dic-2022. Pesados GNV/GLP Euro VI desde 1-ene-2023. Motos de encendido por compresión Euro 5-like desde 2023; motos chispa Tabla 7 = Euro 3", "fuente": "https://www.minambiente.gov.co/wp-content/uploads/2022/09/Resolucion-762-de-2022.pdf", "confianza": "alta"}
+    ],
+    "tablas": {
+      "ldv_gasolina": {
+        "legal_minimo": [[1997, 0], [2009, 1], [2022, 2], [9999, 4]],
+        "probable": [[1995, 0], [2003, 1], [2008, 2], [2013, 3], [2019, 4], [2022, 4], [9999, 4]],
+        "notas": "≤1997: sin catalizador obligatorio (ESTIMACIÓN; Res. 910 separa ensayo estático para modelos ≥1998). 1998-2009 'Euro 1' es ESTIMACIÓN (no verificado). Probable: ESTIMACIÓN del agente (plataformas globales importadas Euro 3-4; gasolina de 50 ppm desde 2021 según CONPES 3943).",
+        "confianza": "legal: media-alta desde 2010; probable: baja"
+      },
+      "ldv_diesel": {
+        "legal_minimo": [[2009, 0], [2013, 2], [2022, 4], [9999, 6]],
+        "probable": [[2005, 1], [2012, 3], [2022, 4], [9999, 6]],
+        "notas": "Euro 4 desde 09-2013 (o 2015). Euro 6 desde 1-ene-2023.",
+        "confianza": "legal: media; probable: baja"
+      },
+      "hdv_diesel": {
+        "legal_minimo": [[2009, 0], [2014, 2], [2022, 4], [9999, 6]],
+        "probable": [[2000, 0], [2009, 2], [2014, 3], [2022, 4], [9999, 6]],
+        "notas": "≤2009 sin estándar nuevo exigido (pre-Euro/Euro I; estimación). Euro II 2010; Euro IV desde 2013-2015; Euro VI 2023. Excepciones: flotas TM/SITP (Euro V 2019 Volvo, Euro VI GNV Scania 2019) — tomar del catálogo de buses, no de esta tabla.",
+        "confianza": "legal: media; probable: baja"
+      },
+      "hdv_gnv": {
+        "legal_minimo": [[2009, 0], [2022, 4], [9999, 6]],
+        "notas": "GNV/GLP pesados: US 2005/Euro IV desde 09-2010 (DieselNet); Euro VI desde 2023",
+        "confianza": "media"
+      },
+      "moto": {
+        "legal_minimo": [[2008, 0], [2010, 1], [2020, 2], [9999, 3]],
+        "probable": [[2008, 0], [2010, 1], [2018, 2], [2020, 3], [9999, 3]],
+        "notas": "2009-2010 ECE R-40 ≈ Euro 1; 2011-2020 ≈ Euro 2 (Res. 910 art. 21 par. 1); Euro 3 desde 2021 (Ley 1972). Probable: ESTIMACIÓN; muchos modelos con inyección (FI) ya Euro 3 antes de 2021 (p. ej. 'AK125NKD EIII').",
+        "confianza": "legal: alta; probable: baja"
+      }
+    },
+    "comparacion_supuesto_actual": "emisiones.py usa fechas UE (LDV Euro 4 desde 2006, HDV Euro V 2009-2013, Euro VI 2014+; motos Euro 3 2007-2016). Con fechas de Colombia, un carro 2015 pasa de Euro 5 (UE) a Euro 2 legal / Euro 3-4 probable, y un camión 2018 pasa de Euro VI (UE) a Euro IV. El supuesto UE SUBESTIMA emisiones, sobre todo de NOx/PM de pesados diésel."
+  },
+
+  "d_taxis": {
+    "flota_bogota": {
+      "con_tarjeta_operacion": {"valor": 50000, "circulan_lun_sab": 40000, "anio": 2023, "fuente": "https://www.larepublica.co/economia/dia-sin-carro-y-sin-moto-bogota-2023-taxistas-pueden-llegar-a-triplicar-ingresos-diarios-en-la-jornada-3709223", "confianza": "media"},
+      "registrados_andemos": {"valor": 87219, "anio": 2022, "fuente": "https://www.larepublica.co/empresas/bogota-solo-tiene-87-219-taxis-inscritos-y-en-promedio-un-millon-de-solicitudes-3535627", "confianza": "media", "nota": "incluye inactivos"},
+      "electricos": {"valor": 38, "nota": "promedio diario circulando; 43 matrículas temporales usadas; desde 2013; Decreto 377/2023 amplía 4 años", "fuente": "https://bogota.gov.co/mi-ciudad/movilidad/distrito-amplia-proyecto-de-taxis-electricos-en-bogota", "confianza": "alta"}
+    },
+    "colores_validos": {
+      "amarillo": {"prior": 0.995, "nota": "color obligatorio desde 1987 (El Carro Colombiano); taxis de Soacha y otros municipios también amarillos (estimación)", "fuente": "https://www.elcarrocolombiano.com/industria/taxis-mas-vendidos-de-colombia-en-2023-flores-amarillas-en-la-via/", "confianza": "alta"},
+      "verde_o_blanco_verde": {"prior": 0.001, "nota": "taxis eléctricos piloto (BYD) ~38 en circulación; la SDM ha mencionado taxis verdes (eléctricos) y 'blancos con azul'", "fuente": "https://bogota.gov.co/mi-ciudad/movilidad/distrito-amplia-proyecto-de-taxis-electricos-en-bogota", "confianza": "media"},
+      "negro_con_franja": {"prior": 0.001, "nota": "taxi de lujo (Decreto 2297 de 2015: negro con franja lateral a cuadros); presencia en Bogotá muy baja/incierta", "fuente": "https://elheraldo.co/nacional/gobierno-reglamenta-servicio-de-transporte-de-lujo-263597", "confianza": "baja"},
+      "regla": "Un carro NO amarillo casi nunca es taxi en Bogotá; un carro amarillo hatchback/sedán pequeño con aviso de techo ≈ taxi."
+    },
+    "modelos": {
+      "parque_frecuentes": ["Hyundai Atos", "Kia Picanto", "Hyundai i10 / Grand i10", "Kia Morning", "Chevrolet Spark", "Renault Logan", "Kia Sephia/Ekotaxi", "Chevrolet Taxi 7:24/Aveo (estimación)", "Hyundai Grand Metro"],
+      "fuente_parque": "Sutax vía Pulzo (https://www.pulzo.com/carros/cuando-llego-primer-taxi-colombia-por-que-kia-hyundai-claves-2024-PP3832556)",
+      "ventas_2023_ene_ago": {"Kia Picanto Ekotaxi": 1370, "Kia Sephia": 691, "Renault Logan": 542, "Hyundai Grand Metro": 490, "Chevrolet Chevytaxi": 30, "total_taxis_pais": 3240, "fuente": "https://www.elcarrocolombiano.com/industria/taxis-mas-vendidos-de-colombia-en-2023-flores-amarillas-en-la-via/", "confianza": "media"},
+      "confianza": "media"
+    },
+    "combustible": {"gasolina": 0.75, "gnv_bifuel": 0.25, "electrico": 0.001, "confianza": "baja", "nota": "ESTIMACIÓN: no se encontró cifra oficial de taxis a GNV en Bogotá; Taxis Libres reporta conversión creciente a gas (La República nov-2023). Para EMEP: tratar GNV dedicado/bifuel con factor GNV solo si hay evidencia visual (no la hay normalmente) → usar mezcla."},
+    "edad": {"nota": "No se encontró edad media oficial de taxis de Bogotá. Prior débil: 2008-2023, mediana ~2015 (ESTIMACIÓN).", "confianza": "baja"}
+  }
+}

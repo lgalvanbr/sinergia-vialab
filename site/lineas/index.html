@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>if (!location.pathname.endsWith("/") && !location.pathname.endsWith(".html")) location.replace(location.pathname + "/" + location.search + location.hash);</script>
+<title>Líneas A/B</title>
+<script src="/nav.js?v=20261216d" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uplot@1.6.30/dist/uPlot.min.css">
+<script src="https://cdn.jsdelivr.net/npm/uplot@1.6.30/dist/uPlot.iife.min.js"></script>
+<script src="/csvdl.js?v=20261210"></script>
+<style>
+:root { color-scheme: light; --bg: #f4f4f2; --surface: #fcfcfb; --surface-2: #f0efeb; --border: #e2e1dc; --text: #0b0b0b;
+  --text-2: #52514e; --muted: #8a8984; --grid: #ecebe7; --accent: #2a78d6;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; --s6: #008300; --s7: #6250d6; --s8: #e34948; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; --bg: #111110; --surface: #1a1a19;
+  --surface-2: #232321; --border: #2c2c2a; --text: #f0efec; --text-2: #c3c2b7; --muted: #8d8c86; --grid: #262624; --accent: #3987e5;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #008300; --s7: #9085e9; --s8: #e66767; } }
+:root[data-theme="dark"] { color-scheme: dark; --bg: #111110; --surface: #1a1a19; --surface-2: #232321; --border: #2c2c2a;
+  --text: #f0efec; --text-2: #c3c2b7; --muted: #8d8c86; --grid: #262624; --accent: #3987e5;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #008300; --s7: #9085e9; --s8: #e66767; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { padding: 18px 24px 4px; }
+h1 { font-size: 21px; margin: 0 0 4px; font-weight: 700; }
+.lead { color: var(--text-2); margin: 0; max-width: 980px; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 24px; align-items: center; }
+.filters label { color: var(--muted); font-size: 12px; margin-left: 6px; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.seg button { border: 0; background: none; color: var(--text-2); padding: 5px 11px; font: inherit; font-size: 13px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+main { padding: 0 24px 40px; display: grid; gap: 16px; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; min-width: 0; }
+.full { grid-column: 1 / -1; }
+.card h2 { font-size: 13px; font-weight: 650; margin: 0 0 4px; color: var(--text-2); text-transform: uppercase; letter-spacing: .04em; }
+.card .note { color: var(--muted); font-size: 12px; margin: 4px 0 8px; }
+video { width: 100%; border-radius: 8px; background: #000; display: block; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+.clock { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 8px; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 13px; }
+td, th { padding: 5px 6px; border-bottom: 1px solid var(--grid); text-align: right; }
+td:first-child, th:first-child { text-align: left; }
+th { color: var(--muted); font-weight: 600; font-size: 12px; }
+td.c { font-weight: 700; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--text-2); margin-top: 8px; }
+.legend i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; border: 1px solid var(--border); }
+.big { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
+.row3 > div { background: var(--surface-2); border-radius: 10px; padding: 8px 10px; }
+.row3 .l { color: var(--text-2); font-size: 12px; }
+.u-legend { font-size: 12px; color: var(--text-2); } .uplot { font-family: inherit; }
+a { color: var(--accent); }
+@media (max-width: 950px) { main { grid-template-columns: 1fr; padding: 0 16px 32px; } header, .filters { padding-left: 16px; padding-right: 16px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Líneas A/B · doble validación</h1>
+  <p class="lead">Dos juegos independientes de 3 líneas transversales: <b>A</b> (cercano, líneas continuas en el video) y <b>B</b> (más lejano, punteadas).
+    Cada juego cuenta por su cuenta; luego se cruzan actor por actor. <b>Combinado</b> = todo lo de A + lo que solo vio B y resultó nuevo
+    (los duplicados no suman y los dudosos esperan tu <a href="/hub/revision_pares.html">revisión de pares</a>).</p>
+</header>
+<div class="filters">
+  <label>Calzada</label><div class="seg" id="f-zona"></div>
+  <label>Tipo</label><div class="seg" id="f-cat"></div>
+  <label>Intervalo</label><div class="seg" id="f-bin"></div>
+</div>
+<main>
+  <section class="card">
+    <h2>Video con los dos juegos</h2>
+    <video id="vid" controls muted preload="metadata"></video>
+    <div class="bar"><div class="seg" id="f-src"></div><div class="seg" id="f-rate"></div><span class="note" id="mult"></span></div>
+    <div class="bar"><a href="timelapse_ab_x10.mp4" download style="text-decoration:none;font-weight:600;color:#fff;background:var(--accent);border-radius:8px;padding:6px 12px">⬇ Descargar time-lapse ×10</a><a href="dia_completo_ab.mp4" download style="text-decoration:none;color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 12px">⬇ Día completo (2,2 GB)</a><a href="/datos/" style="color:var(--accent);padding:6px 4px">Todos los datos →</a></div>
+    <div class="clock" id="clock">--:--:--</div>
+    <div class="legend" id="leg-video"></div>
+  </section>
+  <section class="card">
+    <h2>Acumulado hasta la hora del video</h2>
+    <div class="row3"><div><div class="l">Juego A</div><div class="big" id="n-a">0</div></div>
+      <div><div class="l">Juego B</div><div class="big" id="n-b">0</div></div>
+      <div><div class="l">Combinado</div><div class="big" id="n-c">0</div></div></div>
+    <table id="t-live"></table>
+    <p class="note" id="live-acuerdo"></p>
+  </section>
+  <section class="card full"><h2>Conteo por intervalo: A, B y combinado</h2><p class="note">Clic en la gráfica para llevar el video a ese momento.</p><div id="c-n"></div></section>
+  <section class="card full"><h2>De dónde sale cada actor del combinado</h2><p class="note">Barras apiladas por estado; los duplicados y dudosos se muestran pero no suman al combinado.</p><div id="c-est"></div></section>
+  <section class="card full"><h2>Acuerdo entre juegos (%)</h2><p class="note">Actores contados por ambos ÷ combinado. Bajo = uno de los dos juegos se está perdiendo actores en ese intervalo.</p><div id="c-acu"></div></section>
+  <section class="card full"><h2>Resumen del periodo por tipo</h2><table id="t-res"></table>
+    <p class="note">Archivos: <code>resultados/cruce_lineas_AB/</code> (estado por actor, pares, verificación de motos).</p></section>
+</main>
+<script>
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const $ = id => document.getElementById(id);
+const nf = x => x.toLocaleString("es-CO");
+const CATL = { carro: "Carros", moto: "Motos", bus: "Buses", camion: "Camiones", bicicleta: "Bicicletas", patineta: "Patinetas", otro: "Otros" };
+const ESTL = { ambos: "A y B", solo_A: "Solo A (B lo perdió)", solo_B_nueva: "Solo B, nuevo", solo_B_sin_verificar: "Solo B, sin verificar",
+  solo_B_dudosa: "Solo B, dudoso", solo_B_duplicado: "Solo B, duplicado" };
+const ESTC = { ambos: "--s1", solo_A: "--s3", solo_B_nueva: "--s5", solo_B_sin_verificar: "--s2", solo_B_dudosa: "--s4", solo_B_duplicado: "--muted" };
+const VIDC = { ambos: "#ffffff", solo_A: "#00dcff", solo_B_nueva: "#ff00ff", solo_B_sin_verificar: "#ffa500", solo_B_dudosa: "#ffff00", solo_B_duplicado: "#8c8c8c" };
+let D, st = { zona: -1, cat: -1, bin: 60, src: 0, rate: 1 }, plots = [], videoSec = 0, SUMA;
+const fmt = s => new Date(Date.parse(D.t0) + s * 1000).toTimeString().slice(0, 8);
+function seg(id, opts, key, cb) { const el = $(id); el.innerHTML = "";
+  for (const [l, v] of opts) { const b = document.createElement("button"); b.textContent = l; b.setAttribute("aria-pressed", st[key] === v);
+    b.onclick = () => { const prev = st[key]; st[key] = v; seg(id, opts, key, cb); cb(prev); }; el.appendChild(b); } }
+const vis = () => D.events.filter(e => (st.zona === -1 || e[2] === st.zona) && (st.cat === -1 || e[3] === st.cat));
+const estIdx = n => D.estados.indexOf(n);
+function series() {
+  const B = st.bin, N = Math.ceil(D.dur_s / B), xs = Array.from({ length: N }, (_, i) => i * B), z = () => new Array(N).fill(0);
+  const a = z(), b = z(), c = z(), est = Object.fromEntries(D.estados.map(s => [s, z()]));
+  for (const e of vis()) { const i = Math.floor(e[0] / B); if (i < 0 || i >= N) continue;
+    if (e[1] === 0) { a[i]++; c[i]++; est[D.estados[e[4]]][i]++; }
+    else { b[i]++; const s = D.estados[e[4]]; if (s !== "ambos") est[s][i]++; if (SUMA.has(e[4]) && s !== "ambos") c[i]++; } }
+  const acu = xs.map((_, i) => c[i] ? +(100 * est.ambos[i] / c[i]).toFixed(1) : null);
+  return { xs, a, b, c, est, acu };
+}
+function opts(el, h, series, extra = {}) {
+  return Object.assign({ width: $(el).clientWidth || 800, height: h, scales: { x: { time: false } },
+    series: [{ label: "Hora", value: (u, v) => v == null ? "" : fmt(v) }, ...series], cursor: { points: { size: 8 } },
+    axes: [{ values: (u, vs) => vs.map(fmt), stroke: css("--muted"), grid: { stroke: css("--grid") }, ticks: { show: false } },
+      { stroke: css("--muted"), grid: { stroke: css("--grid") }, ticks: { show: false }, size: 48 }],
+    hooks: { draw: [u => { const x = u.valToPos(videoSec, "x", true), g = u.ctx; g.save(); g.strokeStyle = css("--text"); g.setLineDash([4, 3]);
+      g.beginPath(); g.moveTo(x, u.bbox.top); g.lineTo(x, u.bbox.top + u.bbox.height); g.stroke(); g.restore(); }],
+      ready: [u => u.over.addEventListener("click", () => { const i = u.cursor.idx; if (i != null) $("vid").currentTime = u.data[0][i] / D.videos[st.src].step; })] } }, extra);
+}
+function render() {
+  plots.forEach(p => p.destroy()); plots = [];
+  const S = series();
+  plots.push(new uPlot(opts("c-n", 260, [
+    { label: "Juego A", stroke: css("--s3"), width: 2, points: { show: false } },
+    { label: "Juego B", stroke: css("--s5"), width: 2, points: { show: false } },
+    { label: "Combinado", stroke: css("--s1"), width: 2.5, points: { show: false } }]), [S.xs, S.a, S.b, S.c], $("c-n")));
+  const order = ["ambos", "solo_A", "solo_B_nueva", "solo_B_sin_verificar", "solo_B_dudosa", "solo_B_duplicado"];
+  let run = new Array(S.xs.length).fill(0); const cum = order.map(k => (run = run.map((v, i) => v + S.est[k][i]), run.slice()));
+  const bars = uPlot.paths.bars({ size: [0.88, 60], gap: 1 });
+  const idx = order.map((_, i) => i).reverse();
+  plots.push(new uPlot(opts("c-est", 260, idx.map(i => ({ label: ESTL[order[i]], fill: css(ESTC[order[i]]), width: 0, paths: bars,
+    value: (u, v, s, k) => k == null ? "" : S.est[order[i]][k] })) ), [S.xs, ...idx.map(i => cum[i])], $("c-est")));
+  plots.push(new uPlot(opts("c-acu", 200, [{ label: "Acuerdo %", stroke: css("--s1"), width: 2, points: { show: false }, spanGaps: true }],
+    { scales: { x: { time: false }, y: { range: [0, 100] } } }), [S.xs, S.acu], $("c-acu")));
+  resumen(); live();
+}
+function resumen() {
+  const ev = D.events.filter(e => st.zona === -1 || e[2] === st.zona);
+  const row = (lab, f) => { const a = ev.filter(e => e[1] === 0 && f(e)), b = ev.filter(e => e[1] === 1 && f(e));
+    const k = s => (s === "ambos" || s === "solo_A" ? a : b).filter(e => e[4] === estIdx(s)).length;
+    const c = a.length + b.filter(e => SUMA.has(e[4]) && e[4] !== estIdx("ambos")).length;
+    return `<tr><td>${lab}</td><td>${nf(a.length)}</td><td>${nf(b.length)}</td><td class="c">${nf(c)}</td><td>${c ? (100 * k("ambos") / c).toFixed(1) : "–"} %</td>
+      <td>${nf(k("solo_A"))}</td><td>${nf(k("solo_B_nueva"))}</td><td>${nf(k("solo_B_sin_verificar"))}</td><td>${nf(k("solo_B_duplicado"))}</td><td>${nf(k("solo_B_dudosa"))}</td></tr>`; };
+  $("t-res").innerHTML = `<tr><th>Tipo</th><th>A</th><th>B</th><th>Combinado</th><th>Acuerdo</th><th>Solo A</th><th>Nuevos B</th><th>B sin verificar</th><th>B duplicados</th><th>B dudosos</th></tr>` +
+    D.cats.map((c, i) => row(CATL[c], e => e[3] === i)).join("") + row("<b>Total</b>", () => true);
+}
+function live() {
+  const ev = vis().filter(e => e[0] <= videoSec);
+  const a = ev.filter(e => e[1] === 0), b = ev.filter(e => e[1] === 1);
+  const cb = b.filter(e => SUMA.has(e[4]) && e[4] !== estIdx("ambos"));
+  $("n-a").textContent = nf(a.length); $("n-b").textContent = nf(b.length); $("n-c").textContent = nf(a.length + cb.length);
+  $("t-live").innerHTML = `<tr><th>Tipo</th><th>A</th><th>B</th><th>Combinado</th></tr>` + D.cats.map((c, i) => {
+    const x = a.filter(e => e[3] === i).length, y = b.filter(e => e[3] === i).length, z = x + cb.filter(e => e[3] === i).length;
+    return z || y ? `<tr><td>${CATL[c]}</td><td>${nf(x)}</td><td>${nf(y)}</td><td class="c">${nf(z)}</td></tr>` : ""; }).join("");
+  const amb = a.filter(e => e[4] === estIdx("ambos")).length, tot = a.length + cb.length;
+  $("live-acuerdo").textContent = tot ? `Acuerdo A–B hasta ahora: ${(100 * amb / tot).toFixed(1)} % · solo A: ${a.length - amb} · nuevos de B: ${cb.length} · B duplicados (no suman): ${b.filter(e => e[4] === estIdx("solo_B_duplicado")).length}` : "";
+}
+const vid = $("vid");
+function showMult() { $("mult").textContent = `velocidad efectiva ×${+(D.videos[st.src].step * st.rate).toFixed(1)}`; }
+vid.addEventListener("timeupdate", () => { videoSec = vid.currentTime * D.videos[st.src].step; $("clock").textContent = fmt(videoSec); live(); plots.forEach(p => p.redraw(false)); });
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(render, 200); });
+fetch("data_ab.json", { cache: "no-store" }).then(r => r.json()).then(d => {
+  D = d; SUMA = new Set(d.suma.map(s => d.estados.indexOf(s)));
+  $("leg-video").innerHTML = Object.entries(ESTL).map(([k, l]) => `<span><i style="background:${VIDC[k]}"></i>${l}</span>`).join("");
+  seg("f-zona", [["Todas", -1], ["Cercana", 0], ["Ciclorruta", 1], ["Lejana", 2]], "zona", render);
+  seg("f-cat", [["Todos", -1], ...d.cats.slice(0, 6).map((c, i) => [CATL[c], i])], "cat", render);
+  seg("f-bin", [["1 min", 60], ["5 min", 300]], "bin", render);
+  seg("f-src", [["Tiempo real", 0], ["Time-lapse ×10", 1]], "src", prev => { const t = vid.currentTime * d.videos[prev].step, play = !vid.paused;
+    vid.src = d.videos[st.src].file; vid.addEventListener("loadedmetadata", () => { vid.currentTime = t / d.videos[st.src].step; vid.playbackRate = st.rate; if (play) vid.play(); }, { once: true }); showMult(); });
+  seg("f-rate", [["×0.5", 0.5], ["×1", 1], ["×2", 2], ["×4", 4], ["×8", 8], ["×16", 16]], "rate", () => { vid.playbackRate = st.rate; showMult(); });
+  vid.src = d.videos[0].file; showMult(); render();
+});
+</script>
+</body>
+</html>

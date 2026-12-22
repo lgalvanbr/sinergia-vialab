@@ -1,0 +1,33 @@
+{
+  "_nota": "Geometría de la escena 2023-09-08 (px de 1280x720). Escala calibrada con distancia entre ejes de vehículos identificados (±15%).",
+  "fps": 20,
+  "gate": [[420, 560], [1000, 200]],
+  "_separators": "polilíneas ordenadas de la cámara hacia el fondo; un punto bajo la primera es 'cercana', etc.",
+  "separators": [
+    {"nombre": "bolardos", "pts": [[280, 235], [780, 442], [1140, 597], [1280, 655]]},
+    {"nombre": "separador_elevado", "pts": [[300, 212], [750, 367], [1280, 565]]}
+  ],
+  "zones": ["cercana", "central", "lejana"],
+  "road_axis": [[250, 205], [1250, 560]],
+  "carriageways": {
+    "cercana": {
+      "dash_starts": [[643, 487], [719, 531], [805, 579], [922, 642], [1040, 699]],
+      "dash_period_m": 1.9,
+      "_calibracion": "Toyota Fortuner (2.75 m entre ejes) ~47 px/m junto a la línea; segmentos ~1 m + ~0.9 m espacio",
+      "speed_zone_x": [560, 1280]
+    },
+    "central": {
+      "dash_starts": [[797, 419], [910, 463], [1023, 507], [1153, 559]],
+      "dash_period_m": 3.0,
+      "_calibracion": "Hyundai Atos (2.38 m entre ejes) ~34 px/m en calzada lejana -> ~40 px/m en la línea central",
+      "speed_zone_x": [700, 1280]
+    },
+    "lejana": {
+      "_regla": "sin marcas propias visibles: usa la regla de 'central' (subestima ~10%)",
+      "dash_starts": [[797, 419], [910, 463], [1023, 507], [1153, 559]],
+      "dash_period_m": 3.0,
+      "speed_zone_x": [750, 1280]
+    }
+  },
+  "sidewalk_left": [[175, 255], [235, 245], [262, 300], [700, 720], [290, 720], [180, 320]]
+}

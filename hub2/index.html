@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>if (!location.pathname.endsWith("/") && !location.pathname.endsWith(".html")) location.replace(location.pathname + "/" + location.search + location.hash);</script>
+<title>Hub 2.0 Emisiones</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uplot@1.6.30/dist/uPlot.min.css">
+<script src="https://cdn.jsdelivr.net/npm/uplot@1.6.30/dist/uPlot.iife.min.js"></script>
+<script src="/csvdl.js?v=20261210"></script>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f4f4f2; --surface: #fcfcfb; --surface-2: #f0efeb; --border: #e2e1dc;
+  --text: #0b0b0b; --text-2: #52514e; --muted: #8a8984; --grid: #ecebe7; --accent: #2a78d6;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; --s6: #008300; --s7: #6250d6; --s8: #e34948;
+  --seq1: #cde2fb; --seq2: #86b6ef; --seq3: #3987e5; --seq4: #1c5cab; --seq5: #0d366b;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #111110; --surface: #1a1a19; --surface-2: #232321; --border: #2c2c2a;
+    --text: #f0efec; --text-2: #c3c2b7; --muted: #8d8c86; --grid: #262624; --accent: #3987e5;
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #008300; --s7: #9085e9; --s8: #e66767;
+    --seq1: #184f95; --seq2: #256abf; --seq3: #3987e5; --seq4: #6da7ec; --seq5: #b7d3f6;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111110; --surface: #1a1a19; --surface-2: #232321; --border: #2c2c2a;
+  --text: #f0efec; --text-2: #c3c2b7; --muted: #8d8c86; --grid: #262624; --accent: #3987e5;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #008300; --s7: #9085e9; --s8: #e66767;
+  --seq1: #184f95; --seq2: #256abf; --seq3: #3987e5; --seq4: #6da7ec; --seq5: #b7d3f6;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { padding: 20px 24px 6px; display: flex; flex-wrap: wrap; gap: 6px 20px; align-items: baseline; }
+h1 { font-size: 22px; margin: 0; font-weight: 700; letter-spacing: -0.01em; }
+h1 small { font-weight: 500; color: var(--muted); font-size: 14px; margin-left: 6px; }
+.sub { color: var(--text-2); }
+a { color: var(--accent); }
+nav { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--border); padding: 8px 24px; display: flex; gap: 6px; flex-wrap: wrap; }
+nav a { text-decoration: none; color: var(--text-2); padding: 4px 10px; border-radius: 999px; font-size: 13px; }
+nav a:hover { background: var(--surface-2); color: var(--text); }
+main { padding: 16px 24px 48px; display: grid; gap: 16px; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; min-width: 0; grid-column: span 12; }
+.c6 { grid-column: span 6; } .c4 { grid-column: span 4; } .c8 { grid-column: span 8; }
+.card h2 { font-size: 13px; font-weight: 650; margin: 0 0 4px; color: var(--text-2); text-transform: uppercase; letter-spacing: .04em; }
+.card .lead { color: var(--muted); font-size: 12.5px; margin: 0 0 10px; }
+section.sec { grid-column: span 12; font-size: 17px; font-weight: 650; margin: 14px 0 -4px; scroll-margin-top: 56px; }
+.kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; grid-column: span 12; }
+.kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+.kpi .v { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.kpi .l { color: var(--text-2); font-size: 12px; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.seg button { border: 0; background: none; color: var(--text-2); padding: 5px 11px; font: inherit; font-size: 13px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-bottom: 10px; }
+.row label { color: var(--muted); font-size: 12px; }
+.svgc { width: 100%; display: block; overflow: visible; }
+.svgc text { fill: var(--text-2); font: 12px system-ui, sans-serif; }
+.svgc .ax { stroke: var(--grid); }
+.svgc .lbl { fill: var(--text); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--text-2); margin-top: 8px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 13px; }
+td, th { padding: 5px 6px; border-bottom: 1px solid var(--grid); text-align: left; }
+th { color: var(--muted); font-weight: 600; font-size: 12px; }
+td.n, th.n { text-align: right; }
+.tip { position: fixed; pointer-events: none; background: var(--surface); color: var(--text); border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 8px; font-size: 12px; box-shadow: 0 4px 16px rgba(0,0,0,.15); display: none; z-index: 20; max-width: 260px; }
+.gal { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+.vc { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--surface-2); font-size: 12px; }
+.vc img { width: 100%; height: 120px; object-fit: contain; background: #000; display: block; }
+.vc div { padding: 6px 8px; }
+.vc b { display: block; font-size: 12.5px; }
+.vc .m { color: var(--muted); }
+.drop { border: 2px dashed var(--border); border-radius: 10px; padding: 16px; text-align: center; color: var(--text-2); }
+.drop.over { border-color: var(--accent); background: var(--surface-2); }
+.note { color: var(--muted); font-size: 12px; margin-top: 8px; }
+.u-legend { font-size: 12px; color: var(--text-2); }
+.uplot { font-family: inherit; }
+select, input[type=file] { font: inherit; font-size: 13px; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 4px 6px; }
+.pill { display: inline-block; padding: 1px 7px; border-radius: 999px; background: var(--surface-2); color: var(--text-2); font-size: 11px; }
+@media (max-width: 1000px) { .c6, .c4, .c8 { grid-column: span 12; } .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 600px) { main, header, nav { padding-left: 16px; padding-right: 16px; } .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
+<script src="/nav.js?v=20261216b" defer></script>
+</head>
+<body>
+<header>
+  <h1>Hub 2.0 <small>flota y emisiones del tramo</small></h1>
+  <span class="sub" id="sub">Cargando…</span>
+  <a href="../hub/">← Hub 1 (conteo y video)</a>
+</header>
+<nav>
+  <a href="#resumen">Resumen</a><a href="#quien">Quién emite</a><a href="#flota">Flota</a><a href="#tiempo">Emisión en el tiempo</a>
+  <a href="#cinematica">Cinemática</a><a href="#cruce">Cruce con contaminantes</a><a href="#galeria">Galería</a><a href="#metodo">Método</a>
+</nav>
+<main>
+  <section class="sec" id="resumen">Resumen</section>
+  <div class="kpis" id="kpis"></div>
+
+  <section class="sec" id="quien">¿Quién emite?</section>
+  <div class="card">
+    <h2>Participación en el tráfico frente a participación en las emisiones</h2>
+    <p class="lead">Cada barra suma 100 %. Si un grupo ocupa mucho más en emisiones que en tráfico, ahí está la palanca de mitigación.</p>
+    <div id="c-share"></div><div class="legend" id="l-share"></div>
+  </div>
+
+  <section class="sec" id="flota">Composición de la flota</section>
+  <div class="card c4"><h2>Combustible</h2><p class="lead">Vehículos con ficha técnica, por clase.</p><div id="c-comb"></div><div class="legend" id="l-comb"></div></div>
+  <div class="card c4"><h2>Norma de emisiones</h2><p class="lead">Estimada por la IA (o por año, ver método).</p><div id="c-euro"></div><div class="legend" id="l-euro"></div></div>
+  <div class="card c4"><h2>Año de modelo estimado</h2><p class="lead">Punto medio del rango que estimó la IA.</p><div class="row"><div class="seg" id="f-anio"></div></div><div id="c-anio"></div></div>
+  <div class="card c6"><h2>Marcas y modelos más vistos</h2><p class="lead">Con su confianza media de identificación.</p><div class="row"><div class="seg" id="f-top"></div></div><table id="t-top"></table></div>
+  <div class="card c6"><h2>Tipos de vehículo</h2><p class="lead">Tipología fina de la IA.</p><div id="c-tipo"></div></div>
+
+  <section class="sec" id="tiempo">Intensidad de emisión en el tiempo</section>
+  <div class="card">
+    <h2>Fuerza de fuente del tramo, Q (g/km/s)</h2>
+    <p class="lead">Q = Σ factor de emisión de cada vehículo que cruza ÷ duración del intervalo. Apilado por grupo.</p>
+    <div class="row"><label>Contaminante</label><div class="seg" id="f-pol"></div><label>Intervalo</label><div class="seg" id="f-bin"></div></div>
+    <div id="c-q"></div>
+  </div>
+
+  <section class="sec" id="cinematica">Cinemática relevante para emisiones</section>
+  <div class="card c6"><h2>Modos de operación (MOVES)</h2><p class="lead">Frenado, ralentí, crucero y aceleración: % del tiempo observado por clase.</p><div id="c-opm"></div><div class="legend" id="l-opm"></div></div>
+  <div class="card c6"><h2>Potencia específica (VSP, kW/t)</h2><p class="lead">Distribución por clase; valores altos = aceleración bajo carga, más emisión por km.</p><div class="row"><div class="seg" id="f-vsp"></div></div><div id="c-vsp"></div></div>
+
+  <section class="sec" id="cruce">Cruce con las mediciones de contaminantes</section>
+  <div class="card">
+    <h2>Correlación con desfase</h2>
+    <p class="lead">Carga un CSV con una columna de hora (HH:MM:SS o fecha-hora) y una o más de concentración. Se compara con Q a la misma resolución, probando desfases de −120 a +180 s (el aire tarda en llegar al sensor). El archivo no sale de tu navegador.</p>
+    <div class="drop" id="drop">Arrastra aquí el CSV de contaminantes o <input type="file" id="file" accept=".csv,text/csv"></div>
+    <div class="row" style="margin-top:10px"><label>Columna medida</label><select id="s-col"></select><label>contra Q de</label><div class="seg" id="f-xpol"></div><label>resolución</label><div class="seg" id="f-xbin"></div></div>
+    <div id="x-res" class="note">Sin datos cargados todavía.</div>
+    <div class="row" style="gap:16px; align-items:flex-start"><div style="flex:1;min-width:280px" id="c-xcorr"></div><div style="flex:1;min-width:280px" id="c-xsc"></div></div>
+  </div>
+
+  <section class="sec" id="galeria">Galería de vehículos</section>
+  <div class="card">
+    <div class="row"><label>Clase</label><div class="seg" id="g-clase"></div><label>Combustible</label><div class="seg" id="g-comb"></div><label>Orden</label><div class="seg" id="g-ord"></div></div>
+    <div class="note" id="g-n"></div>
+    <div class="gal" id="gal"></div>
+    <div style="text-align:center;margin-top:12px"><button class="seg" style="padding:6px 14px;cursor:pointer" id="g-mas">Ver más</button></div>
+  </div>
+
+  <section class="sec" id="metodo">Método y supuestos</section>
+  <div class="card" id="metodo-txt"></div>
+</main>
+<div class="tip" id="tip"></div>
+<script>
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const $ = id => document.getElementById(id);
+const GRUPOS = [["carro", "Carros", 1], ["moto", "Motos", 2], ["bus", "Buses diésel/GNV", 4], ["bus_electrico", "Buses eléctricos", 3],
+  ["camion", "Camiones", 7], ["moto_electrica", "Motos eléctricas", 6]];
+const GL = Object.fromEntries(GRUPOS.map(g => [g[0], g[1]])), GC = Object.fromEntries(GRUPOS.map(g => [g[0], g[2]]));
+const POLN = { NOx: "NOx", "PM2.5": "PM2.5", CO: "CO", NMVOC: "COVNM", CO2: "CO₂" };
+let D, V, st = { pol: "NOx", bin: 60, anio: "todas", top: "carro", vsp: "carro", xpol: "NOx", xbin: 60, gclase: "todas", gcomb: "todos", gord: "nox", gn: 48 };
+let plots = [], MEAS = null;
+const tip = $("tip");
+const showTip = (e, h) => { tip.innerHTML = h; tip.style.display = "block"; tip.style.left = Math.min(e.clientX + 12, innerWidth - 270) + "px"; tip.style.top = (e.clientY + 12) + "px"; };
+const hideTip = () => tip.style.display = "none";
+const fmt = s => new Date(Date.parse(D.t0) + s * 1000).toTimeString().slice(0, 8);
+const nf = (x, d = 0) => x == null || isNaN(x) ? "–" : x.toLocaleString("es-CO", { maximumFractionDigits: d, minimumFractionDigits: d });
+function seg(id, opts, key, cb) {
+  const el = $(id); el.innerHTML = "";
+  for (const [lab, v] of opts) { const b = document.createElement("button"); b.textContent = lab; b.setAttribute("aria-pressed", st[key] === v);
+    b.onclick = () => { st[key] = v; seg(id, opts, key, cb); cb(); }; el.appendChild(b); }
+}
+const sum = a => a.reduce((x, y) => x + (y || 0), 0);
+
+// ---------- barras horizontales apiladas (100 %)
+function stack100(el, rows, keys, colorOf, labelOf, unit = "%") {
+  window.registrarCSV && registrarCSV($(el), ["fila", ...keys.map(labelOf), ...keys.map(k => labelOf(k) + " (%)")],
+    rows.map(r => { const t = keys.reduce((a, k) => a + (r.v[k] || 0), 0) || 1; return [r.lab.replace(/<[^>]+>/g, ""), ...keys.map(k => r.v[k] || 0), ...keys.map(k => +(100 * (r.v[k] || 0) / t).toFixed(2))]; }));
+  const W = $(el).clientWidth || 600, rh = 34, m = { l: 150, r: 16, t: 4 }, H = m.t + rows.length * rh + 22;
+  const X = v => m.l + v * (W - m.l - m.r);
+  let g = "";
+  for (let p = 0; p <= 1.0001; p += .25) g += `<line class="ax" x1="${X(p)}" x2="${X(p)}" y1="0" y2="${H - 20}"/><text x="${X(p)}" y="${H - 6}" text-anchor="middle">${Math.round(p * 100)}%</text>`;
+  rows.forEach((r, i) => {
+    const y = m.t + i * rh + 6, tot = sum(keys.map(k => r.v[k])) || 1; let x = 0;
+    g += `<text class="lbl" x="${m.l - 10}" y="${y + 15}" text-anchor="end">${r.lab}</text>`;
+    keys.forEach(k => { const w = (r.v[k] || 0) / tot; if (w <= 0) return;
+      g += `<rect data-t="${encodeURIComponent(`<b>${r.lab}</b><br>${labelOf(k)}: ${nf(w * 100, 1)} %`)}" x="${X(x) + 1}" y="${y}" width="${Math.max(0, X(x + w) - X(x) - 2)}" height="20" rx="3" fill="${colorOf(k)}"/>`;
+      if (w > .07) g += `<text x="${X(x + w / 2)}" y="${y + 14}" text-anchor="middle" style="fill:#fff;font-weight:600">${Math.round(w * 100)}%</text>`;
+      x += w; });
+  });
+  $(el).innerHTML = `<svg class="svgc" viewBox="0 0 ${W} ${H}" height="${H}">${g}</svg>`;
+  $(el).querySelectorAll("rect[data-t]").forEach(r => { r.onmousemove = e => showTip(e, decodeURIComponent(r.dataset.t)); r.onmouseleave = hideTip; });
+}
+// ---------- barras verticales simples
+function bars(el, labels, vals, color, fmtv = v => nf(v)) {
+  window.registrarCSV && registrarCSV($(el), ["categoria", "valor"], labels.map((l, i) => [l, vals[i]]));
+  const W = $(el).clientWidth || 400, H = 200, m = { l: 36, r: 8, t: 10, b: 46 }, n = labels.length;
+  const mx = Math.max(1, ...vals), bw = (W - m.l - m.r) / n;
+  let g = "";
+  for (let i = 0; i <= 4; i++) { const v = mx * i / 4, y = H - m.b - (H - m.t - m.b) * i / 4;
+    g += `<line class="ax" x1="${m.l}" x2="${W - m.r}" y1="${y}" y2="${y}"/><text x="${m.l - 6}" y="${y + 4}" text-anchor="end">${nf(v)}</text>`; }
+  labels.forEach((l, i) => { const h = (H - m.t - m.b) * vals[i] / mx, x = m.l + i * bw + 2;
+    g += `<rect data-t="${encodeURIComponent(`<b>${l}</b><br>${fmtv(vals[i])}`)}" x="${x}" y="${H - m.b - h}" width="${Math.max(1, bw - 4)}" height="${h}" rx="3" fill="${color}"/>`;
+    g += `<text transform="translate(${x + bw / 2 - 2} ${H - m.b + 12}) rotate(35)" style="font-size:11px">${l}</text>`; });
+  $(el).innerHTML = `<svg class="svgc" viewBox="0 0 ${W} ${H}" height="${H}">${g}</svg>`;
+  $(el).querySelectorAll("rect[data-t]").forEach(r => { r.onmousemove = e => showTip(e, decodeURIComponent(r.dataset.t)); r.onmouseleave = hideTip; });
+}
+const legend = (el, items) => $(el).innerHTML = items.map(([c, l]) => `<span><i style="background:${c}"></i>${l}</span>`).join("");
+
+// ---------- secciones
+function kpis() {
+  const f = V.filter(v => v.ficha), hrs = D.dur_s / 3600;
+  const anios = f.map(v => v.anio).filter(Boolean), edad = anios.length ? 2023 - sum(anios) / anios.length : null;
+  const comb = c => 100 * f.filter(v => v.combustible === c).length / (f.length || 1);
+  const tot = p => sum(V.map(v => v[p]));
+  const busN = V.filter(v => v.clase_yolo === "bus" || v.clase_yolo === "camion").length / V.length * 100;
+  const busX = sum(V.filter(v => v.clase_yolo === "bus" || v.clase_yolo === "camion").map(v => v.NOx)) / (tot("NOx") || 1) * 100;
+  $("kpis").innerHTML = [
+    [nf(V.length), `vehículos motorizados (${nf(V.length / hrs)}/h)`],
+    [`${nf(f.length)} <small style="font-size:14px;color:var(--muted)">${nf(100 * f.length / V.length)} %</small>`, "con ficha técnica de la IA"],
+    [edad == null ? "–" : nf(edad, 1) + " años", "edad media estimada del parque"],
+    [nf(comb("diesel"), 1) + " %", "diésel (con ficha)"],
+    [nf(comb("electrico"), 1) + " %", "eléctricos (con ficha)"],
+    [`${nf(busN, 1)} % → ${nf(busX, 0)} %`, "pesados: % del tráfico → % del NOx"],
+  ].map(([v, l]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+}
+function share() {
+  const keys = GRUPOS.map(g => g[0]).filter(k => V.some(v => v.grupo === k));
+  const row = (lab, f) => ({ lab, v: Object.fromEntries(keys.map(k => [k, sum(V.filter(v => v.grupo === k).map(f))])) });
+  const rows = [row("Tráfico (vehículos)", () => 1), ...["NOx", "PM2.5", "CO2", "CO"].map(p => row(POLN[p], v => v[p]))];
+  stack100("c-share", rows, keys, k => css(`--s${GC[k]}`), k => GL[k]);
+  legend("l-share", keys.map(k => [css(`--s${GC[k]}`), GL[k]]));
+}
+function flota() {
+  const f = V.filter(v => v.ficha), clases = [["carro", "Carros"], ["moto", "Motos"], ["bus", "Buses"], ["camion", "Camiones"]];
+  const COMB = [["gasolina", 1], ["diesel", 2], ["gnv", 3], ["hibrido", 7], ["electrico", 6], ["desconocido", 8]];
+  stack100("c-comb", clases.map(([c, l]) => ({ lab: `${l} (${f.filter(v => v.clase_yolo === c).length})`,
+    v: Object.fromEntries(COMB.map(([k]) => [k, f.filter(v => v.clase_yolo === c && (v.combustible || "desconocido") === k).length])) })),
+    COMB.map(c => c[0]), k => css(`--s${COMB.find(c => c[0] === k)[1]}`), k => k);
+  legend("l-comb", COMB.map(([k, i]) => [css(`--s${i}`), k]));
+  const lvl = v => { const t = v.tecnologia || ""; if (v.categoria === "cero_escape") return "cero"; const m = t.match(/Euro (VI|V|IV|III|II|I|\d)/);
+    if (!m) return /Conv/.test(t) ? "pre" : "sd"; return ({ I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6 })[m[1]] || +m[1]; };
+  const EU = [["pre", "pre-Euro", "--seq5"], [1, "Euro 1/I", "--seq5"], [2, "Euro 2/II", "--seq4"], [3, "Euro 3/III", "--seq4"], [4, "Euro 4/IV", "--seq3"],
+    [5, "Euro 5/V", "--seq2"], [6, "Euro 6/VI", "--seq1"], ["cero", "Cero escape", "--s6"], ["sd", "Sin dato", "--muted"]];
+  stack100("c-euro", clases.map(([c, l]) => ({ lab: l, v: Object.fromEntries(EU.map(([k]) => [k, f.filter(v => v.clase_yolo === c && lvl(v) === k).length])) })),
+    EU.map(e => e[0]), k => css(EU.find(e => e[0] === k)[2]), k => EU.find(e => e[0] === k)[1]);
+  legend("l-euro", EU.filter((e, i) => i !== 1 && i !== 3).map(e => [css(e[2]), e[1]]));
+  anio(); topMarcas(); tipos();
+}
+function anio() {
+  const f = V.filter(v => v.ficha && v.anio && (st.anio === "todas" || v.clase_yolo === st.anio));
+  const ys = Array.from({ length: 2024 - 1995 }, (_, i) => 1995 + i);
+  bars("c-anio", ys.map(y => y % 5 ? "" : String(y)), ys.map(y => f.filter(v => Math.round(v.anio) === y).length), css("--s1"));
+  window.registrarCSV && registrarCSV($("c-anio"), ["anio_modelo", "vehiculos"], ys.map(y => [y, f.filter(v => Math.round(v.anio) === y).length]));
+}
+function topMarcas() {
+  const f = V.filter(v => v.ficha && v.clase_yolo === st.top && v.marca && !/desconoc/i.test(v.marca));
+  const cnt = {}; f.forEach(v => { const k = `${v.marca}|${/desconoc/i.test(v.modelo || "") ? "–" : v.modelo}`; (cnt[k] ||= []).push(v); });
+  const rows = Object.entries(cnt).sort((a, b) => b[1].length - a[1].length).slice(0, 15);
+  $("t-top").innerHTML = `<tr><th>Marca</th><th>Modelo</th><th class="n">N</th><th class="n">Año medio</th><th>Combustible</th></tr>` +
+    rows.map(([k, vs]) => { const [ma, mo] = k.split("|"), an = vs.map(v => v.anio).filter(Boolean);
+      const cb = Object.entries(vs.reduce((a, v) => (a[v.combustible] = (a[v.combustible] || 0) + 1, a), {})).sort((a, b) => b[1] - a[1])[0][0];
+      return `<tr><td>${ma}</td><td>${mo}</td><td class="n">${vs.length}</td><td class="n">${an.length ? Math.round(sum(an) / an.length) : "–"}</td><td>${cb}</td></tr>`; }).join("") +
+    (rows.length ? "" : `<tr><td colspan="5" class="note">Aún sin fichas para esta clase.</td></tr>`);
+}
+function tipos() {
+  const f = V.filter(v => v.ficha && v.tipo), c = {};
+  f.forEach(v => c[v.tipo] = (c[v.tipo] || 0) + 1);
+  const e = Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 14);
+  bars("c-tipo", e.map(x => x[0].replaceAll("_", " ").slice(0, 22)), e.map(x => x[1]), css("--s7"));
+}
+function qseries(B, pol) {
+  const N = Math.ceil(D.dur_s / B), xs = Array.from({ length: N }, (_, i) => i * B);
+  const keys = GRUPOS.map(g => g[0]).filter(k => V.some(v => v.grupo === k));
+  const ser = Object.fromEntries(keys.map(k => [k, new Array(N).fill(0)]));
+  for (const v of V) { const i = Math.floor(v.s / B); if (i >= 0 && i < N && v[pol] != null) ser[v.grupo][i] += v[pol] / B; }
+  return { xs, keys, ser };
+}
+function baseOpts(el, h, series) {
+  return { width: $(el).clientWidth || 800, height: h, series: [{ label: "Hora", value: (u, v) => v == null ? "" : fmt(v) }, ...series],
+    scales: { x: { time: false } }, cursor: { points: { size: 8 } },
+    axes: [{ values: (u, vs) => vs.map(fmt), stroke: css("--muted"), grid: { stroke: css("--grid") }, ticks: { show: false } },
+      { stroke: css("--muted"), grid: { stroke: css("--grid") }, ticks: { show: false }, size: 56 }] };
+}
+function tiempo() {
+  plots.forEach(p => p.destroy()); plots = [];
+  const { xs, keys, ser } = qseries(st.bin, st.pol), bp = uPlot.paths.bars({ size: [0.9, 60], gap: 1 });
+  let run = new Array(xs.length).fill(0); const cum = keys.map(k => (run = run.map((v, i) => v + ser[k][i]), run.slice()));
+  const order = keys.map((k, i) => i).reverse();
+  const s = order.map(i => ({ label: GL[keys[i]], fill: css(`--s${GC[keys[i]]}`), width: 0, paths: bp, value: (u, v, si, idx) => idx == null ? "" : nf(ser[keys[i]][idx], 3) }));
+  plots.push(new uPlot(baseOpts("c-q", 280, s), [xs, ...order.map(i => cum[i])], $("c-q")));
+}
+function cinem() {
+  const OPM = [["Frenado", [0], "--s8"], ["Ralentí", [1], "--muted"], ["Crucero lento <25 mph", [11, 12], "--seq2"],
+    ["Aceleración lenta", [13, 14, 15, 16], "--seq4"], ["Crucero 25–50 mph", [21, 22, 23, 24], "--s3"], ["Aceleración 25–50 mph", [25, 26, 27, 28, 29, 30], "--s4"], [">50 mph", [33, 35, 37, 38, 39, 40], "--s7"]];
+  const cls = [["carro", "Carros"], ["moto", "Motos"], ["bus", "Buses"], ["camion", "Camiones"]];
+  stack100("c-opm", cls.map(([c, l]) => ({ lab: `${l} (ralentí ${nf(100 * (D.ralenti[c] || 0), 1)} %)`, v: Object.fromEntries(OPM.map(([n, ids]) => [n, sum(ids.map(i => (D.opmode[c] || {})[i] || 0))])) })),
+    OPM.map(o => o[0]), k => css(OPM.find(o => o[0] === k)[2]), k => k);
+  legend("l-opm", OPM.map(o => [css(o[2]), o[0]]));
+  const b = D.vsp_bins, h = D.vsp_hist[st.vsp] || [];
+  bars("c-vsp", b.slice(0, -1).map(x => x % 10 === 0 ? String(x) : ""), h, css("--s2"), v => `${nf(v)} vehículo-segundos`);
+  window.registrarCSV && registrarCSV($("c-vsp"), ["vsp_desde_kw_t", "vsp_hasta_kw_t", "vehiculo_segundos"], h.map((n, i) => [b[i], b[i + 1], n]), "VSP " + st.vsp);
+}
+// ---------- cruce con contaminantes
+function parseCSV(text) {
+  const lines = text.trim().split(/\r?\n/), sep = (lines[0].match(/;/g) || []).length > (lines[0].match(/,/g) || []).length ? ";" : ",";
+  const head = lines[0].split(sep).map(s => s.trim().replace(/^"|"$/g, ""));
+  const rows = lines.slice(1).map(l => l.split(sep).map(s => s.trim().replace(/^"|"$/g, "")));
+  const tcol = head.findIndex(h => /hora|time|fecha|date|tiempo/i.test(h));
+  const day = D.t0.slice(0, 10);
+  const toS = s => { if (!s) return null; let iso = /^\d{1,2}:\d{2}(:\d{2})?$/.test(s) ? `${day}T${s.length === 5 ? s + ":00" : s.padStart(8, "0")}` : s.replace(" ", "T");
+    const t = Date.parse(iso); return isNaN(t) ? null : (t - Date.parse(D.t0)) / 1000; };
+  const t = rows.map(r => toS(r[tcol < 0 ? 0 : tcol]));
+  const cols = head.map((h, i) => i).filter(i => i !== (tcol < 0 ? 0 : tcol));
+  return { t, cols: cols.map(i => ({ name: head[i], v: rows.map(r => parseFloat((r[i] || "").replace(",", "."))) })) };
+}
+function cruce() {
+  if (!MEAS) return;
+  const col = MEAS.cols.find(c => c.name === $("s-col").value) || MEAS.cols[0], B = st.xbin;
+  const { xs, keys, ser } = qseries(B, st.xpol), Q = xs.map((_, i) => sum(keys.map(k => ser[k][i])));
+  const M = new Array(xs.length).fill(null), n = new Array(xs.length).fill(0);
+  MEAS.t.forEach((t, j) => { if (t == null || isNaN(col.v[j])) return; const i = Math.floor(t / B); if (i >= 0 && i < xs.length) { M[i] = (M[i] || 0) + col.v[j]; n[i]++; } });
+  const Mv = M.map((m, i) => n[i] ? m / n[i] : null);
+  const corr = (a, b) => { const p = a.map((x, i) => [x, b[i]]).filter(([x, y]) => x != null && y != null); if (p.length < 8) return null;
+    const mx = sum(p.map(q => q[0])) / p.length, my = sum(p.map(q => q[1])) / p.length;
+    const c = sum(p.map(([x, y]) => (x - mx) * (y - my))), sx = Math.sqrt(sum(p.map(([x]) => (x - mx) ** 2))), sy = Math.sqrt(sum(p.map(([, y]) => (y - my) ** 2)));
+    return sx && sy ? { r: c / sx / sy, n: p.length } : null; };
+  const lags = [], rs = [];
+  for (let L = -120; L <= 180; L += B) { const k = Math.round(L / B); const sh = xs.map((_, i) => Q[i - k] ?? null); const c = corr(sh, Mv); lags.push(L); rs.push(c ? +c.r.toFixed(3) : null); }
+  const bi = rs.reduce((b, r, i) => r != null && (b < 0 || r > rs[b]) ? i : b, -1);
+  $("x-res").innerHTML = bi < 0 ? "No hay suficientes intervalos que coincidan en hora (revisa la columna de hora y la fecha)." :
+    `Mejor correlación de <b>${col.name}</b> con Q<sub>${POLN[st.xpol]}</sub>: <b>r = ${nf(rs[bi], 2)}</b> con desfase de <b>${lags[bi]} s</b> (la concentración responde ${lags[bi] >= 0 ? "después" : "antes"} de la emisión). Intervalo ${B} s.`;
+  plots.filter(p => p._x).forEach(p => p.destroy()); plots = plots.filter(p => !p._x);
+  const o = { width: $("c-xcorr").clientWidth || 400, height: 220, scales: { x: { time: false }, y: { range: [-1, 1] } },
+    series: [{ label: "desfase (s)" }, { label: "r de Pearson", stroke: css("--s1"), width: 2, points: { size: 5 } }],
+    axes: [{ stroke: css("--muted"), grid: { stroke: css("--grid") } }, { stroke: css("--muted"), grid: { stroke: css("--grid") } }] };
+  const p1 = new uPlot(o, [lags, rs], $("c-xcorr")); p1._x = 1; plots.push(p1);
+  if (bi >= 0) { const k = Math.round(lags[bi] / B), pts = xs.map((_, i) => [Q[i - k], Mv[i]]).filter(([a, b]) => a != null && b != null).sort((a, b) => a[0] - b[0]);
+    const o2 = { width: $("c-xsc").clientWidth || 400, height: 220, scales: { x: { time: false } }, series: [{ label: `Q ${POLN[st.xpol]}` }, { label: col.name, stroke: "transparent", paths: () => null, points: { show: true, size: 6, fill: css("--s2") } }],
+      axes: [{ stroke: css("--muted"), grid: { stroke: css("--grid") } }, { stroke: css("--muted"), grid: { stroke: css("--grid") } }] };
+    const p2 = new uPlot(o2, [pts.map(p => p[0]), pts.map(p => p[1])], $("c-xsc")); p2._x = 1; plots.push(p2); }
+}
+function cargar(file) {
+  file.text().then(t => { MEAS = parseCSV(t); $("s-col").innerHTML = MEAS.cols.map(c => `<option>${c.name}</option>`).join(""); cruce(); });
+}
+// ---------- galería
+function galeria() {
+  let f = V.filter(v => v.ficha && v.img && (st.gclase === "todas" || v.clase_yolo === st.gclase) && (st.gcomb === "todos" || v.combustible === st.gcomb));
+  f = st.gord === "nox" ? f.sort((a, b) => (b.NOx || 0) - (a.NOx || 0)) : st.gord === "anio" ? f.sort((a, b) => (a.anio || 9999) - (b.anio || 9999)) : f.sort((a, b) => a.s - b.s);
+  $("g-n").textContent = `${nf(f.length)} vehículos con ficha y foto en este filtro.`;
+  $("gal").innerHTML = f.slice(0, st.gn).map(v => `<div class="vc"><img loading="lazy" src="${v.img}" alt="${v.marca || ""} ${v.modelo || ""}">
+    <div><b>${[v.marca, v.modelo].filter(x => x && !/desconoc/i.test(x)).join(" ") || (v.tipo || "").replaceAll("_", " ")}</b>
+    <span class="m">${fmt(v.s)} · ${v.calzada} · ${v.vel_kmh ? nf(v.vel_kmh) + " km/h" : ""}</span><br>
+    <span class="pill">${v.combustible || "?"}</span> <span class="pill">${v.anio ? Math.round(v.anio) : "año ?"}</span> <span class="pill">${v.tecnologia || "?"}</span><br>
+    <span class="m">NOx ${nf(v.NOx, 3)} · PM2.5 ${nf(v["PM2.5"], 4)} g/km</span></div></div>`).join("");
+  $("g-mas").style.display = f.length > st.gn ? "" : "none";
+}
+$("g-mas").onclick = () => { st.gn += 48; galeria(); };
+function metodo() {
+  const f = V.filter(v => v.ficha), orig = f.reduce((a, v) => (a[v.origen_norma || "?"] = (a[v.origen_norma || "?"] || 0) + 1, a), {});
+  $("metodo-txt").innerHTML = `
+  <p><b>Conteo y cinemática:</b> los mismos del Hub 1 (YOLO + BoT-SORT, tres líneas transversales, regla de marcas de carril con perspectiva autocalibrada). Aceleración por vehículo con ajuste de movimiento uniformemente acelerado en su paso (2–5 s), acotada a ±4 m/s²; los valores individuales son indicativos, las distribuciones por clase son más robustas.</p>
+  <p><b>Ficha técnica:</b> un modelo de visión local (qwen3.8:27b en la Atom) ve dos recortes de cada vehículo y estima tipo, marca, modelo, rango de año, combustible, cilindraje y norma Euro, con confianza. No se leen placas. Precisión esperada: alta para tipo y combustible de buses/taxis; media para marca y modelo; baja para el año exacto.
+  Hasta ahora: ${nf(f.length)} de ${nf(V.length)} vehículos con ficha. Origen de la norma: ${Object.entries(orig).map(([k, v]) => `${k} ${v}`).join(" · ")}.</p>
+  <p><b>Factores de emisión:</b> ${D.ef_fuente} <a href="${D.ef_url}" target="_blank" rel="noopener">Fuente</a>. Son promedios por tecnología (Tier 2), sin dependencia de la velocidad: sirven para comparar composición y para la fuerza de fuente, no para emisiones instantáneas por aceleración (ver la sección de cinemática).</p>
+  <p><b>Supuestos que conviene revisar:</b> (1) si la IA no da la norma, se infiere del año con las fechas de la UE; Colombia adoptó cada norma después, así que eso tiende a <i>subestimar</i>. (2) Los vehículos sin ficha toman el factor promedio de los de su misma clase y franja. (3) Buses eléctricos y motos eléctricas: 0 en escape (no incluye frenos, llantas ni resuspensión).</p>
+  <p><b>Fuerza de fuente:</b> Q [g/km/s] = Σ EF<sub>i</sub> [g/km] / Δt, para los vehículos que cruzan la línea principal. Es la entrada estándar de un modelo de dispersión de línea y la serie natural para correlacionar con concentraciones.</p>`;
+}
+function all() {
+  kpis(); share(); flota(); tiempo(); cinem(); galeria(); metodo(); if (MEAS) cruce();
+  $("sub").textContent = `${D.t0.slice(0, 10)} · ${fmt(0)}–${fmt(D.dur_s)} · ${nf(D.n_ficha)} de ${nf(D.n_veh)} vehículos con ficha técnica`;
+}
+const drop = $("drop");
+drop.ondragover = e => { e.preventDefault(); drop.classList.add("over"); };
+drop.ondragleave = () => drop.classList.remove("over");
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove("over"); if (e.dataTransfer.files[0]) cargar(e.dataTransfer.files[0]); };
+$("file").onchange = e => e.target.files[0] && cargar(e.target.files[0]);
+$("s-col").onchange = () => cruce();
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(all, 200); });
+
+fetch("data2.json", { cache: "no-store" }).then(r => r.json()).then(d => {
+  D = d; V = d.vehiculos;
+  const P = d.pol.map(p => [POLN[p], p]), BINS = [["10 s", 10], ["1 min", 60], ["5 min", 300]];
+  seg("f-pol", P, "pol", tiempo); seg("f-bin", BINS, "bin", tiempo);
+  seg("f-anio", [["Todas", "todas"], ["Carros", "carro"], ["Motos", "moto"], ["Buses", "bus"], ["Camiones", "camion"]], "anio", anio);
+  seg("f-top", [["Carros", "carro"], ["Motos", "moto"], ["Buses", "bus"], ["Camiones", "camion"]], "top", topMarcas);
+  seg("f-vsp", [["Carros", "carro"], ["Motos", "moto"], ["Buses", "bus"], ["Camiones", "camion"]], "vsp", cinem);
+  seg("f-xpol", P, "xpol", cruce); seg("f-xbin", BINS, "xbin", cruce);
+  seg("g-clase", [["Todas", "todas"], ["Carros", "carro"], ["Motos", "moto"], ["Buses", "bus"], ["Camiones", "camion"]], "gclase", () => { st.gn = 48; galeria(); });
+  seg("g-comb", [["Todos", "todos"], ["Gasolina", "gasolina"], ["Diésel", "diesel"], ["GNV", "gnv"], ["Eléctrico", "electrico"], ["Híbrido", "hibrido"]], "gcomb", () => { st.gn = 48; galeria(); });
+  seg("g-ord", [["Más NOx", "nox"], ["Más antiguos", "anio"], ["Hora", "hora"]], "gord", galeria);
+  all();
+});
+</script>
+</body>
+</html>

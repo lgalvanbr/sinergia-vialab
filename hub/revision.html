@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisión de casos borde</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f4f4f2; --surface: #fcfcfb; --border: #e2e1dc; --text: #0b0b0b; --text-2: #52514e; --muted: #8a8984;
+  --accent: #2a78d6; --ok: #008300; --bad: #d03b3b; --unk: #b07800; --focus: #2a78d6;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #111110; --surface: #1a1a19; --border: #2c2c2a; --text: #f0efec; --text-2: #c3c2b7; --muted: #8d8c86;
+    --accent: #3987e5; --ok: #3aa83a; --bad: #e66767; --unk: #d9a21b; --focus: #3987e5;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111110; --surface: #1a1a19; --border: #2c2c2a; --text: #f0efec; --text-2: #c3c2b7; --muted: #8d8c86;
+  --accent: #3987e5; --ok: #3aa83a; --bad: #e66767; --unk: #d9a21b; --focus: #3987e5;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { padding: 16px 24px 8px; display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: baseline; }
+h1 { font-size: 20px; margin: 0; font-weight: 650; }
+a { color: var(--accent); }
+.progress { color: var(--text-2); font-variant-numeric: tabular-nums; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 24px 12px; align-items: center; }
+.filters label { color: var(--muted); font-size: 12px; margin-left: 8px; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.seg button { border: 0; background: none; color: var(--text-2); padding: 6px 12px; font: inherit; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.help { color: var(--muted); font-size: 12px; padding: 0 24px 12px; }
+kbd { border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; font: 12px ui-monospace, monospace; background: var(--surface); }
+main { padding: 0 24px 40px; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; outline: none; }
+.card:focus-visible, .card.sel { box-shadow: 0 0 0 3px var(--focus); }
+.card[data-estado="correcto"] { border-color: var(--ok); }
+.card[data-estado="incorrecto"] { border-color: var(--bad); }
+.card[data-estado="no_se"] { border-color: var(--unk); }
+.imgs { display: grid; grid-template-columns: 1fr 1.6fr; gap: 8px; align-items: start; }
+.imgs img { width: 100%; border-radius: 6px; background: #000; display: block; cursor: zoom-in; }
+.crop { image-rendering: auto; max-height: 220px; object-fit: contain; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.meta b { color: var(--text); font-weight: 600; }
+.ia { font-size: 13px; }
+.ia .cls { font-weight: 650; }
+.ia .why { color: var(--muted); }
+.actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.actions button { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 8px; padding: 6px 10px; font: inherit; cursor: pointer; }
+.actions button.ok[aria-pressed="true"] { background: var(--ok); color: #fff; border-color: var(--ok); }
+.actions button.bad[aria-pressed="true"] { background: var(--bad); color: #fff; border-color: var(--bad); }
+.actions button.moto[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+.actions button.unk[aria-pressed="true"] { background: var(--unk); color: #fff; border-color: var(--unk); }
+.actions select { font: inherit; padding: 5px 6px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+.status { font-size: 12px; color: var(--muted); margin-left: auto; }
+.empty { color: var(--muted); padding: 40px 24px; }
+dialog { border: 0; padding: 0; background: transparent; max-width: 96vw; }
+dialog img { max-width: 96vw; max-height: 90vh; border-radius: 8px; display: block; }
+dialog::backdrop { background: rgba(0, 0, 0, .8); }
+@media (max-width: 600px) { header, .filters, .help { padding-left: 16px; padding-right: 16px; } main { padding: 0 16px 32px; grid-template-columns: 1fr; } }
+</style>
+<script src="/nav.js?v=20261216b" defer></script>
+</head>
+<body>
+<header>
+  <h1>Revisión de casos borde</h1>
+  <span class="progress" id="progress">Cargando…</span>
+  <a href="index.html">← volver al hub</a>
+  <a href="revision_pares.html">Revisar pares A–B (motos) →</a>
+</header>
+<div class="filters">
+  <label>Clase según la IA</label><div class="seg" id="f-clase"></div>
+  <label>Estado</label><div class="seg" id="f-estado"></div>
+</div>
+<div class="help">Teclado: <kbd>←</kbd>/<kbd>→</kbd> moverse · <kbd>1</kbd> correcto · <kbd>2</kbd> incorrecto (elige la clase real) · <kbd>3</kbd> no sé · <kbd>4</kbd> es moto de combustión · <kbd>0</kbd> deshacer · <kbd>Espacio</kbd> ampliar cuadro completo. Cada decisión se guarda al instante.</div>
+<main id="grid"></main>
+<dialog id="zoom"><img id="zoom-img" alt=""></dialog>
+<script>
+const CLASES = ["peaton", "ciclista", "bicicleta_electrica", "patineta_electrica", "patineta_o_skate", "moto_combustion",
+  "moto_electrica", "carro_particular", "taxi", "camioneta_suv", "bus_sitp", "bus_transmilenio", "buseta_o_microbus",
+  "camion", "bicitaxi_o_carga", "vendedor_o_carreta", "otro"];
+const NOMBRE = c => (c || "").replaceAll("_", " ");
+let ITEMS = [], VAL = {}, state = { clase: "todas", estado: "pendientes" }, sel = 0;
+
+function seg(el, opts, key) {
+  el.innerHTML = "";
+  for (const [lab, v] of opts) {
+    const b = document.createElement("button");
+    b.textContent = lab; b.setAttribute("aria-pressed", state[key] === v);
+    b.onclick = () => { state[key] = v; seg(el, opts, key); sel = 0; draw(); };
+    el.appendChild(b);
+  }
+}
+const estadoDe = it => VAL[it.key]?.estado || "pendiente";
+function visibles() {
+  return ITEMS.filter(it => (state.clase === "todas" || it.clase_ia === state.clase) &&
+    (state.estado === "todos" || (state.estado === "pendientes" ? estadoDe(it) === "pendiente" : estadoDe(it) !== "pendiente")));
+}
+function progress() {
+  const v = Object.values(VAL), n = ITEMS.length;
+  const c = k => v.filter(x => x.estado === k).length;
+  document.getElementById("progress").textContent =
+    `${v.length} de ${n} revisados · ${c("correcto")} correctos · ${c("incorrecto")} incorrectos · ${c("no_se")} no sé`;
+}
+async function guardar(it, estado, clase_real) {
+  const card = document.querySelector(`[data-key="${CSS.escape(it.key)}"]`);
+  const st = card?.querySelector(".status");
+  if (st) st.textContent = "guardando…";
+  try {
+    const r = await fetch("api/validacion", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ key: it.key, estado, clase_real }) });
+    if (!r.ok) throw new Error(r.status);
+    if (estado === "pendiente") delete VAL[it.key]; else VAL[it.key] = { estado, clase_real };
+    if (st) st.textContent = "guardado";
+  } catch (e) {
+    if (st) st.textContent = "no se pudo guardar (" + e.message + ")";
+    return;
+  }
+  progress();
+  if (card) paint(card, it);
+}
+function paint(card, it) {
+  const e = estadoDe(it);
+  card.dataset.estado = e;
+  const esMoto = e === "incorrecto" && VAL[it.key]?.clase_real === "moto_combustion";
+  card.querySelectorAll(".actions [data-e]").forEach(b => b.setAttribute("aria-pressed",
+    b.dataset.e === "moto_combustion" ? esMoto : (b.dataset.e === e && !(esMoto && e === "incorrecto"))));
+  const s = card.querySelector("select");
+  s.hidden = e !== "incorrecto" || esMoto;
+  if (VAL[it.key]?.clase_real) s.value = VAL[it.key].clase_real;
+}
+function card(it, i) {
+  const el = document.createElement("article");
+  el.className = "card"; el.tabIndex = 0; el.dataset.key = it.key;
+  const conf = it.confianza_ia == null ? "–" : Math.round(it.confianza_ia * 100) + " %";
+  el.innerHTML = `
+    <div class="imgs">
+      <img class="crop" src="${it.crop}" alt="Recorte del actor ${it.track_id}" loading="lazy">
+      <img src="${it.ctx}" alt="Cuadro completo con el actor marcado" loading="lazy">
+    </div>
+    <div class="meta"><span><b>${it.hora}</b></span><span>${it.calzada} · ${NOMBRE(it.sentido)}</span>
+      <span>${it.vel_kmh == null ? "" : it.vel_kmh + " km/h"}</span><span>YOLO: ${it.clase_yolo}</span>
+      <span>${NOMBRE(it.validacion_lineas)}</span></div>
+    <div class="ia">IA: <span class="cls">${NOMBRE(it.clase_ia)}</span> (${conf}${it.motor_ia ? ", motor " + it.motor_ia : ""})
+      <div class="why">${it.razon_ia || ""}</div></div>
+    <div class="actions">
+      <button class="ok" data-e="correcto">✓ Correcto</button>
+      <button class="bad" data-e="incorrecto">✗ Incorrecto</button>
+      <select aria-label="Clase real" hidden><option value="">clase real…</option>${CLASES.map(c => `<option value="${c}">${NOMBRE(c)}</option>`).join("")}</select>
+      <button class="moto" data-e="moto_combustion" title="Incorrecto: es una moto de combustión (tecla 4)">Moto combustión</button>
+      <button class="unk" data-e="no_se">No sé</button>
+      <span class="status"></span>
+    </div>`;
+  el.querySelectorAll("img").forEach(im => im.onclick = () => ampliar(im.src));
+  el.querySelectorAll("[data-e]").forEach(b => b.onclick = () => accion(it, b.dataset.e, el));
+  el.querySelector("select").onchange = ev => ev.target.value && guardar(it, "incorrecto", ev.target.value);
+  el.onfocus = () => { sel = i; marcar(); };
+  paint(el, it);
+  return el;
+}
+function accion(it, e, el) {
+  if (e === "moto_combustion") { guardar(it, "incorrecto", "moto_combustion"); return; }
+  if (e === "incorrecto") {
+    VAL[it.key] = { ...(VAL[it.key] || {}), estado: "incorrecto" }; paint(el, it);
+    const s = el.querySelector("select"); s.hidden = false; s.focus();
+    if (s.value) guardar(it, "incorrecto", s.value);
+    return;
+  }
+  guardar(it, e);
+}
+function ampliar(src) { const d = document.getElementById("zoom"); document.getElementById("zoom-img").src = src; d.showModal(); }
+document.getElementById("zoom").onclick = e => e.currentTarget.close();
+function marcar() { document.querySelectorAll(".card").forEach((c, i) => c.classList.toggle("sel", i === sel)); }
+function draw() {
+  const g = document.getElementById("grid"), v = visibles();
+  g.innerHTML = "";
+  if (!v.length) { g.innerHTML = `<p class="empty">No hay casos con este filtro.</p>`; return; }
+  v.forEach((it, i) => g.appendChild(card(it, i)));
+  sel = Math.min(sel, v.length - 1); marcar();
+}
+addEventListener("keydown", e => {
+  if (e.target.tagName === "SELECT" || document.getElementById("zoom").open && e.key !== " " && e.key !== "Escape") return;
+  const cards = [...document.querySelectorAll(".card")], v = visibles();
+  if (!cards.length) return;
+  const it = v[sel], el = cards[sel];
+  if (e.key === "ArrowRight") { sel = Math.min(sel + 1, cards.length - 1); cards[sel].focus(); e.preventDefault(); }
+  else if (e.key === "ArrowLeft") { sel = Math.max(sel - 1, 0); cards[sel].focus(); e.preventDefault(); }
+  else if (e.key === "1") accion(it, "correcto", el);
+  else if (e.key === "2") accion(it, "incorrecto", el);
+  else if (e.key === "3") accion(it, "no_se", el);
+  else if (e.key === "4") accion(it, "moto_combustion", el);
+  else if (e.key === "0") guardar(it, "pendiente");
+  else if (e.key === " ") { const d = document.getElementById("zoom"); d.open ? d.close() : ampliar(it.ctx); e.preventDefault(); }
+});
+
+Promise.all([
+  fetch("revision/items.json", { cache: "no-store" }).then(r => r.json()),
+  fetch("revision/validaciones.json", { cache: "no-store" }).then(r => r.ok ? r.json() : {}).catch(() => ({})),
+]).then(([items, val]) => {
+  ITEMS = items; VAL = val;
+  const cuenta = {}; items.forEach(it => cuenta[it.clase_ia] = (cuenta[it.clase_ia] || 0) + 1);
+  const orden = Object.entries(cuenta).sort((a, b) => a[1] - b[1]); // primero las clases raras (patinetas)
+  seg(document.getElementById("f-clase"), [["Todas", "todas"], ...orden.map(([c, n]) => [`${NOMBRE(c)} (${n})`, c])], "clase");
+  seg(document.getElementById("f-estado"), [["Pendientes", "pendientes"], ["Revisados", "revisados"], ["Todos", "todos"]], "estado");
+  progress(); draw();
+});
+</script>
+</body>
+</html>

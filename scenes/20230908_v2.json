@@ -1,0 +1,255 @@
+{
+ "_nota": "Escena 2023-09-08 v2: líneas transversales dirigidas al punto de fuga lateral VP2 (definido con el usuario).",
+ "fps": 20,
+ "_separators": "polilíneas ordenadas de la cámara hacia el fondo; un punto bajo la primera es 'cercana', etc.",
+ "separators": [
+  {
+   "nombre": "bolardos",
+   "pts": [
+    [
+     280,
+     235
+    ],
+    [
+     780,
+     442
+    ],
+    [
+     1140,
+     597
+    ],
+    [
+     1280,
+     655
+    ]
+   ]
+  },
+  {
+   "nombre": "separador_elevado",
+   "pts": [
+    [
+     300,
+     212
+    ],
+    [
+     750,
+     367
+    ],
+    [
+     1280,
+     565
+    ]
+   ]
+  }
+ ],
+ "zones": [
+  "cercana",
+  "central",
+  "lejana"
+ ],
+ "road_axis": [
+  [
+   250,
+   205
+  ],
+  [
+   1250,
+   560
+  ]
+ ],
+ "carriageways": {
+  "cercana": {
+   "dash_starts": [
+    [
+     643,
+     487
+    ],
+    [
+     719,
+     531
+    ],
+    [
+     805,
+     579
+    ],
+    [
+     922,
+     642
+    ],
+    [
+     1040,
+     699
+    ]
+   ],
+   "dash_period_m": 1.9,
+   "_calibracion": "Toyota Fortuner (2.75 m entre ejes) ~47 px/m junto a la línea; segmentos ~1 m + ~0.9 m espacio",
+   "speed_zone_x": [
+    560,
+    1280
+   ],
+   "c_fijo": 7.746477053098902e-05,
+   "_c_fijo": "autocalibrado: a mediana carros/motos -3.59 -> -0.08 m/s² (c 6.775e-04 -> 7.746e-05)"
+  },
+  "central": {
+   "dash_starts": [
+    [
+     797,
+     419
+    ],
+    [
+     910,
+     463
+    ],
+    [
+     1023,
+     507
+    ],
+    [
+     1153,
+     559
+    ]
+   ],
+   "dash_period_m": 3.0,
+   "_calibracion": "Hyundai Atos (2.38 m entre ejes) ~34 px/m en calzada lejana -> ~40 px/m en la línea central",
+   "speed_zone_x": [
+    700,
+    1280
+   ]
+  },
+  "lejana": {
+   "_regla": "sin marcas propias visibles: usa la regla de 'central' (subestima ~10%)",
+   "dash_starts": [
+    [
+     797,
+     419
+    ],
+    [
+     910,
+     463
+    ],
+    [
+     1023,
+     507
+    ],
+    [
+     1153,
+     559
+    ]
+   ],
+   "dash_period_m": 3.0,
+   "speed_zone_x": [
+    750,
+    1280
+   ],
+   "c_fijo": 0.0001786051986114189,
+   "_c_fijo": "autocalibrado: a mediana carros/motos +0.76 -> +0.07 m/s² (c 2.911e-04 -> 1.786e-04)"
+  }
+ },
+ "sidewalk_left": [
+  [
+   175,
+   255
+  ],
+  [
+   235,
+   245
+  ],
+  [
+   262,
+   300
+  ],
+  [
+   700,
+   720
+  ],
+  [
+   290,
+   720
+  ],
+  [
+   180,
+   320
+  ]
+ ],
+ "vp_transversal": [
+  1430,
+  188
+ ],
+ "horizonte_y": 188,
+ "gates": {
+  "lejana": [
+   [
+    0,
+    570
+   ],
+   [
+    1280,
+    228
+   ]
+  ],
+  "principal": [
+   [
+    225,
+    628
+   ],
+   [
+    1160,
+    293
+   ]
+  ],
+  "secundaria": [
+   [
+    560,
+    720
+   ],
+   [
+    1280,
+    280
+   ]
+  ]
+ },
+ "_gates": "orden desde el fondo hacia la cámara. lejana = F2 por (300,490); principal = línea roja del usuario; secundaria = transversal cercana. Todas apuntan a VP2.",
+ "roi": [
+  [
+   0,
+   320
+  ],
+  [
+   1280,
+   202
+  ],
+  [
+   1280,
+   720
+  ],
+  [
+   0,
+   720
+  ]
+ ],
+ "_roi": "campo de recolección: debajo de la transversal por (215,300), más allá de la línea lejana, para que el seguimiento arranque antes de la primera línea",
+ "gate_order": [
+  "lejana",
+  "principal",
+  "secundaria"
+ ],
+ "zona_medicion": [
+  [
+   0,
+   570
+  ],
+  [
+   1280,
+   228
+  ],
+  [
+   1280,
+   720
+  ],
+  [
+   0,
+   720
+  ]
+ ],
+ "_zona_medicion": "densidad (vehículos presentes) solo desde la línea lejana hacia la cámara"
+}

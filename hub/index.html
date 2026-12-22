@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>/* publicado bajo una ruta (/hub): sin barra final las rutas relativas apuntarían a la raíz */
+if (!location.pathname.endsWith("/") && !location.pathname.endsWith(".html")) location.replace(location.pathname + "/" + location.search + location.hash);</script>
+<title>Hub Tráfico Vial</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uplot@1.6.30/dist/uPlot.min.css">
+<script src="https://cdn.jsdelivr.net/npm/uplot@1.6.30/dist/uPlot.iife.min.js"></script>
+<script src="/csvdl.js?v=20261210"></script>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f4f4f2; --surface: #fcfcfb; --border: #e2e1dc;
+  --text: #0b0b0b; --text-2: #52514e; --muted: #8a8984; --grid: #ecebe7;
+  --accent: #2a78d6;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100;
+  --s5: #e87ba4; --s6: #008300; --s7: #6250d6; --s8: #e34948;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #111110; --surface: #1a1a19; --border: #2c2c2a;
+    --text: #f0efec; --text-2: #c3c2b7; --muted: #8d8c86; --grid: #262624;
+    --accent: #3987e5;
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500;
+    --s5: #d55181; --s6: #008300; --s7: #9085e9; --s8: #e66767;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111110; --surface: #1a1a19; --border: #2c2c2a;
+  --text: #f0efec; --text-2: #c3c2b7; --muted: #8d8c86; --grid: #262624;
+  --accent: #3987e5;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500;
+  --s5: #d55181; --s6: #008300; --s7: #9085e9; --s8: #e66767;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { padding: 16px 24px 8px; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: baseline; }
+h1 { font-size: 20px; margin: 0; font-weight: 650; letter-spacing: -0.01em; }
+.sub { color: var(--text-2); }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 24px 12px; align-items: center; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.seg button { border: 0; background: none; color: var(--text-2); padding: 6px 12px; font: inherit; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.filters label { color: var(--muted); font-size: 12px; margin-left: 8px; }
+.btn { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 8px; padding: 6px 12px; font: inherit; cursor: pointer; margin-left: auto; }
+main { padding: 0 24px 32px; display: grid; gap: 16px; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; min-width: 0; }
+.card h2 { font-size: 13px; font-weight: 600; margin: 0 0 8px; color: var(--text-2); text-transform: uppercase; letter-spacing: .04em; }
+.full { grid-column: 1 / -1; }
+video { width: 100%; border-radius: 8px; background: #000; display: block; }
+.clock { font-variant-numeric: tabular-nums; font-size: 22px; font-weight: 650; margin-top: 8px; }
+.kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.kpi .v { font-size: 28px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.kpi .l { color: var(--text-2); font-size: 12px; }
+.note { color: var(--muted); font-size: 12px; margin-top: 8px; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+td, th { padding: 4px 6px; border-bottom: 1px solid var(--grid); text-align: left; }
+td.n { text-align: right; }
+.u-legend { font-size: 12px; color: var(--text-2); }
+.u-legend .u-series th::after { display: none; }
+.uplot { font-family: inherit; }
+.player-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+.mult { font-variant-numeric: tabular-nums; color: var(--text-2); font-size: 13px; }
+.live { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; font-variant-numeric: tabular-nums; }
+.live .row { display: contents; }
+.live .lab { display: flex; align-items: center; gap: 8px; color: var(--text-2); padding: 5px 0; border-bottom: 1px solid var(--grid); }
+.live .num { text-align: right; font-size: 20px; font-weight: 650; padding: 3px 0; border-bottom: 1px solid var(--grid); }
+.live .sw { width: 10px; height: 10px; border-radius: 2px; flex: none; }
+.live .sub { color: var(--muted); font-size: 11px; }
+.bump { animation: bump .6s ease-out; }
+@keyframes bump { 0% { color: var(--accent); transform: scale(1.15); } 100% { color: inherit; transform: none; } }
+.total { display: flex; justify-content: space-between; align-items: baseline; margin-top: 10px; }
+.total .num { font-size: 32px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.vgrid { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.kpis4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.svgc { width: 100%; display: block; }
+.svgc text { fill: var(--text-2); font: 12px system-ui, sans-serif; }
+.svgc .ax { stroke: var(--grid); }
+.svgc .lbl { fill: var(--text); }
+.tip { position: fixed; pointer-events: none; background: var(--surface); color: var(--text); border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 8px; font-size: 12px; box-shadow: 0 4px 16px rgba(0,0,0,.15); display: none; z-index: 10; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--text-2); margin-top: 6px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+h3 { font-size: 13px; font-weight: 600; margin: 0 0 6px; }
+@media (max-width: 900px) { .vgrid { grid-template-columns: 1fr; } .kpis4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 900px) { main { grid-template-columns: 1fr; padding: 0 16px 24px; } header, .filters { padding-left: 16px; padding-right: 16px; } }
+</style>
+<script src="/nav.js?v=20261216b" defer></script>
+</head>
+<body>
+<header>
+  <h1>Hub de tráfico vial</h1>
+  <span class="sub" id="sub">Cargando…</span>
+  <a href="revision.html" style="color:var(--accent)">Revisar casos borde →</a>
+</header>
+<div class="filters">
+  <label>Granularidad</label>
+  <div class="seg" id="f-bin"></div>
+  <label>Calzada</label>
+  <div class="seg" id="f-zone"></div>
+  <button class="btn" id="dl">Descargar CSV</button>
+</div>
+<main>
+  <section class="card">
+    <h2>Video anotado</h2>
+    <video id="vid" controls muted preload="metadata"></video>
+    <div class="player-bar">
+      <div class="seg" id="f-src"></div>
+      <div class="seg" id="f-rate"></div>
+      <span class="mult" id="mult"></span>
+    </div>
+    <div class="player-bar dl" style="margin-top:6px"><a href="timelapse_x10.mp4" download style="text-decoration:none;font-weight:600;color:#fff;background:var(--accent);border-radius:8px;padding:6px 12px">⬇ Descargar time-lapse ×10</a><a href="dia_completo.mp4" download style="text-decoration:none;color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 12px">⬇ Día completo (2,2 GB)</a><a href="/datos/" style="color:var(--accent);padding:6px 4px">Todos los datos →</a></div>
+    <div class="clock" id="clock">--:--:--</div>
+    <div class="note">Clic en cualquier gráfica para saltar el video a ese instante.</div>
+  </section>
+  <section class="card">
+    <h2>Conteo acumulado hasta la hora del video</h2>
+    <div class="live" id="live"></div>
+    <div class="total"><span class="sub">Total actores contados</span><span class="num" id="live-total">0</span></div>
+    <div class="note" id="live-last"></div>
+  </section>
+  <section class="card full"><h2>Acumulado por tipo de actor</h2><div id="c-acum"></div></section>
+  <section class="card">
+    <h2>Resumen del periodo completo</h2>
+    <div class="kpis" id="kpis"></div>
+  </section>
+  <section class="card">
+    <h2>Clases finas (IA)</h2>
+    <table id="finas"></table>
+  </section>
+  <section class="card full"><h2>Flujo por tipo de actor (cruces de la línea)</h2><div id="c-flujo"></div></section>
+  <section class="card full"><h2>Velocidad media (km/h)</h2><div id="c-vel"></div></section>
+  <section class="card full"><h2>Densidad: vehículos presentes en escena (promedio)</h2><div id="c-den"></div></section>
+  <section class="card full"><h2>Peatones (nuevas apariciones)</h2><div id="c-ped"></div></section>
+  <section class="card full" id="velocidades">
+    <h2>Análisis de velocidades</h2>
+    <div class="filters" style="padding:0 0 12px"><label style="margin-left:0">Tipo</label><div class="seg" id="f-vcat"></div></div>
+    <div class="kpis4" id="v-kpis"></div>
+    <div class="note">Velocidad media de cada actor dentro de la zona calibrada (marcas de carril), ±15 %. Respeta el filtro de calzada de arriba.</div>
+  </section>
+  <section class="card full"><h2>Velocidad a lo largo de la mañana: mediana y banda p15–p85</h2><div id="c-vband"></div>
+    <div class="note">Mínimo 1 min por intervalo para que los percentiles tengan sentido. La banda angosta y baja es trancón; ancha es tráfico mezclado.</div></section>
+  <section class="card full">
+    <div class="vgrid">
+      <div><h3>Distribución de velocidades (actores por cada 2 km/h)</h3><div id="c-vhist"></div></div>
+      <div><h3>Rango por tipo y franja (p15–p85, punto = mediana)</h3><div id="c-vrange"></div></div>
+    </div>
+  </section>
+  <section class="card full">
+    <h2>Relación velocidad–tráfico (cada punto = 1 minuto)</h2>
+    <div class="vgrid">
+      <div><h3>Velocidad mediana vs flujo (veh/min)</h3><div id="c-vflujo"></div></div>
+      <div><h3>Velocidad mediana vs densidad (vehículos en escena)</h3><div id="c-vden"></div></div>
+    </div>
+    <div class="legend" id="v-legend"></div>
+    <div class="note">Si la velocidad cae cuando sube la densidad, la vía está entrando en congestión: menos flujo con más vehículos detenidos, que es el caso de alto impacto en emisiones.</div>
+  </section>
+  <section class="card full"><h2>Marcas identificadas por la IA (top)</h2><table id="marcas"></table></section>
+  <div class="tip" id="tip"></div>
+</main>
+<script>
+const BINS = [["10 s", 10], ["30 s", 30], ["1 min", 60], ["5 min", 300]];
+const ZONE_OPTS = [["Todas", -1], ["Cercana", 0], ["Ciclorruta central", 1], ["Lejana", 2]];
+const CAT_LABEL = { carro: "Carro/taxi", moto: "Moto", moto_electrica: "Moto eléctrica", bus: "Bus",
+  camion: "Camión", bicicleta: "Bicicleta", patineta: "Patineta", otro: "Otro" };
+const ZONE_LABEL = ["Cercana", "Ciclorruta central", "Lejana"];
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+let D, state = { bin: 10, zone: -1, src: 0, rate: 1, vcat: "motor" }, plots = [], videoSec = 0;
+const SOURCES = [["Tiempo real", 0], ["Time-lapse ×10", 1]];
+const RATES = [["×0.5", 0.5], ["×1", 1], ["×2", 2], ["×4", 4], ["×8", 8], ["×16", 16]];
+const srcStep = () => D.videos[state.src].step;
+const sync = uPlot.sync("hub");
+
+function seg(el, opts, key) {
+  el.innerHTML = "";
+  for (const [lab, v] of opts) {
+    const b = document.createElement("button");
+    b.textContent = lab; b.setAttribute("aria-pressed", state[key] === v);
+    b.onclick = () => { const prev = state[key]; state[key] = v; seg(el, opts, key); (ON_CHANGE[key] || render)(prev); };
+    el.appendChild(b);
+  }
+}
+const fmt = s => new Date(Date.parse(D.t0) + s * 1000).toTimeString().slice(0, 8);
+
+function aggregate() {
+  const B = state.bin, N = Math.ceil(D.density[0].length / B);
+  const xs = Array.from({ length: N }, (_, i) => i * B);
+  const flow = D.cats.map(() => new Array(N).fill(0));
+  const vs = [0, 1, 2].map(() => new Array(N).fill(0)), vn = [0, 1, 2].map(() => new Array(N).fill(0));
+  for (const [t, z, s, c, v] of D.events) {
+    const i = Math.floor(t / B); if (i < 0 || i >= N) continue;
+    if (state.zone === -1 || state.zone === z) flow[c][i]++;
+    if (v >= 0 && D.cats[c] !== "bicicleta" && D.cats[c] !== "patineta") { vs[z][i] += v; vn[z][i]++; }
+  }
+  const vel = vs.map((a, z) => a.map((x, i) => vn[z][i] ? +(x / vn[z][i]).toFixed(1) : null));
+  const den = D.density.map(arr => xs.map((x0) => {
+    let s = 0, n = 0; for (let k = x0; k < Math.min(x0 + B, arr.length); k++) { s += arr[k]; n++; }
+    return n ? +(s / n).toFixed(2) : null; }));
+  const ped = new Array(N).fill(0);
+  for (const t of D.peatones) { const i = Math.floor(t / B); if (i >= 0 && i < N) ped[i]++; }
+  return { xs, flow, vel, den, ped };
+}
+
+function baseOpts(height, series, extra = {}) {
+  const w = document.querySelector("#c-flujo").clientWidth || 800;
+  return Object.assign({
+    width: w, height, series: [{ label: "Hora", value: (u, v) => v == null ? "" : fmt(v) }, ...series],
+    cursor: { sync: { key: sync.key, setSeries: false }, points: { size: 8 } },
+    scales: { x: { time: false } },
+    axes: [
+      { values: (u, vals) => vals.map(fmt), stroke: css("--muted"), grid: { stroke: css("--grid"), width: 1 }, ticks: { show: false } },
+      { stroke: css("--muted"), grid: { stroke: css("--grid"), width: 1 }, ticks: { show: false }, size: 44 },
+    ],
+    hooks: {
+      draw: [u => { // marcador de la posición del video
+        const x = u.valToPos(videoSec, "x", true); const c = u.ctx;
+        c.save(); c.strokeStyle = css("--text"); c.lineWidth = 1.5; c.setLineDash([4, 3]);
+        c.beginPath(); c.moveTo(x, u.bbox.top); c.lineTo(x, u.bbox.top + u.bbox.height); c.stroke(); c.restore(); }],
+      ready: [u => u.over.addEventListener("click", () => {
+        const i = u.cursor.idx; if (i == null) return;
+        const vid = document.getElementById("vid"); vid.currentTime = u.data[0][i] / srcStep(); }) ],
+    },
+  }, extra);
+}
+
+function render() {
+  plots.forEach(p => p.destroy()); plots = [];
+  const A = aggregate(), bars = uPlot.paths.bars({ size: [0.85, 64], radius: 0.15, gap: 2 });
+  // apilado: acumulado de abajo hacia arriba, se dibuja del total hacia abajo
+  const order = D.cats.map((c, i) => i).filter(i => A.flow[i].some(v => v > 0));
+  const cum = []; let run = new Array(A.xs.length).fill(0);
+  for (const i of order) { run = run.map((v, k) => v + A.flow[i][k]); cum.push(run.slice()); }
+  const fser = order.map((i, k) => ({ label: CAT_LABEL[D.cats[i]], fill: css(`--s${i + 1}`), stroke: css(`--s${i + 1}`),
+    width: 0, paths: bars, value: (u, v, s, idx) => idx == null ? "" : A.flow[i][idx] }));
+  const fdata = [A.xs, ...cum];
+  // dibujar del acumulado mayor al menor para que cada capa quede visible
+  const rev = fser.map((s, k) => k).reverse();
+  plots.push(new uPlot(baseOpts(260, rev.map(k => fser[k])), [A.xs, ...rev.map(k => fdata[k + 1])], document.getElementById("c-flujo")));
+
+  // acumulado (va sumando) por tipo
+  const acc = order.map(i => { let r = 0; return A.flow[i].map(v => (r += v)); });
+  plots.push(new uPlot(baseOpts(240, order.map(i => ({ label: CAT_LABEL[D.cats[i]], stroke: css(`--s${i + 1}`), width: 2,
+    points: { show: false } }))), [A.xs, ...acc], document.getElementById("c-acum")));
+
+  const zs = state.zone === -1 ? [0, 2] : [state.zone];
+  const line = z => ({ label: ZONE_LABEL[z], stroke: css(`--s${z + 1}`), width: 2, spanGaps: true, points: { show: false } });
+  plots.push(new uPlot(baseOpts(200, zs.map(line)), [A.xs, ...zs.map(z => A.vel[z])], document.getElementById("c-vel")));
+  const zd = state.zone === -1 ? [0, 1, 2] : [state.zone];
+  plots.push(new uPlot(baseOpts(200, zd.map(line)), [A.xs, ...zd.map(z => A.den[z])], document.getElementById("c-den")));
+  plots.push(new uPlot(baseOpts(160, [{ label: "Peatones", fill: css("--s6"), width: 0, paths: bars }]), [A.xs, A.ped], document.getElementById("c-ped")));
+
+  // KPIs
+  const tot = A.flow.reduce((s, a) => s + a.reduce((x, y) => x + y, 0), 0);
+  const ci = c => D.cats.indexOf(c), sum = a => a.reduce((x, y) => x + y, 0);
+  const motos = sum(A.flow[ci("moto")]) + sum(A.flow[ci("moto_electrica")]);
+  const allv = D.events.filter(e => e[4] >= 0 && (state.zone === -1 || e[1] === state.zone) && e[3] < 5);
+  const vmed = allv.length ? (allv.reduce((s, e) => s + e[4], 0) / allv.length).toFixed(1) : "–";
+  const hrs = D.density[0].length / 3600;
+  document.getElementById("kpis").innerHTML = [
+    [tot.toLocaleString("es-CO"), `actores contados (${(tot / hrs).toFixed(0)}/h)`],
+    [tot ? (100 * motos / tot).toFixed(0) + " %" : "–", "participación de motos"],
+    [vmed, "velocidad media vehicular (km/h)"],
+    [D.peatones.length.toLocaleString("es-CO"), "apariciones de peatones"],
+  ].map(([v, l]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+  window._agg = A;
+  velocidades(A);
+  if (D) { lastShown = {}; live(); }
+}
+
+// ---------- análisis de velocidades
+const MOTOR = ["carro", "moto", "moto_electrica", "bus", "camion"];
+const VCATS = [["Vehículos motorizados", "motor"], ["Carros", "carro"], ["Motos", "moto"], ["Motos eléctricas", "moto_electrica"],
+  ["Buses", "bus"], ["Camiones", "camion"], ["Bicicletas", "bicicleta"]];
+function pct(a, q) { if (!a.length) return null; const s = [...a].sort((x, y) => x - y); const i = (s.length - 1) * q;
+  const lo = Math.floor(i), hi = Math.ceil(i); return +(s[lo] + (s[hi] - s[lo]) * (i - lo)).toFixed(1); }
+const inCat = (c, vc) => vc === "motor" ? MOTOR.includes(D.cats[c]) : D.cats[c] === vc;
+const tip = document.getElementById("tip");
+function showTip(e, html) { tip.innerHTML = html; tip.style.display = "block";
+  tip.style.left = Math.min(e.clientX + 12, innerWidth - 200) + "px"; tip.style.top = (e.clientY + 12) + "px"; }
+const hideTip = () => tip.style.display = "none";
+const ZCOL = z => css(`--s${z + 1}`);
+
+function svgScatter(el, pts, xlab, ylab) { // pts: [{x, y, z, t}]
+  window.registrarCSV && registrarCSV(el, ["hora", "franja", xlab, ylab], pts.map(p => [fmt(p.t), ZONE_LABEL[p.z], p.x, p.y]));
+  const W = el.clientWidth || 500, H = 260, m = { l: 44, r: 12, t: 10, b: 34 };
+  const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+  const xmax = Math.max(1, ...xs) * 1.05, ymax = Math.max(10, ...ys) * 1.08;
+  const X = v => m.l + v / xmax * (W - m.l - m.r), Y = v => H - m.b - v / ymax * (H - m.t - m.b);
+  const nice = (mx, n) => { const st = Math.pow(10, Math.floor(Math.log10(mx / n))); const k = [1, 2, 5, 10].find(k => mx / (st * k) <= n) * st;
+    return Array.from({ length: Math.floor(mx / k) + 1 }, (_, i) => i * k); };
+  let g = "";
+  for (const v of nice(ymax, 5)) g += `<line class="ax" x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`;
+  for (const v of nice(xmax, 6)) g += `<text x="${X(v)}" y="${H - m.b + 16}" text-anchor="middle">${+v.toFixed(1)}</text>`;
+  g += `<text x="${(W + m.l) / 2}" y="${H - 4}" text-anchor="middle">${xlab}</text>`;
+  g += `<text transform="translate(12 ${(H - m.b) / 2}) rotate(-90)" text-anchor="middle">${ylab}</text>`;
+  const dots = pts.map((p, i) => `<circle data-i="${i}" cx="${X(p.x)}" cy="${Y(p.y)}" r="4" fill="${ZCOL(p.z)}" fill-opacity=".75" stroke="${css("--surface")}" stroke-width="1"/>`).join("");
+  el.innerHTML = `<svg class="svgc" viewBox="0 0 ${W} ${H}" height="${H}">${g}${dots}</svg>`;
+  el.querySelectorAll("circle").forEach(c => { const p = pts[+c.dataset.i];
+    c.onmousemove = e => showTip(e, `<b>${fmt(p.t)}</b> · ${ZONE_LABEL[p.z]}<br>${xlab}: ${p.x}<br>${ylab}: ${p.y}`);
+    c.onmouseleave = hideTip; c.onclick = () => { vid.currentTime = p.t / srcStep(); }; c.style.cursor = "pointer"; });
+}
+
+function svgRanges(el, rows) { // rows: [{lab, z, p15, p50, p85, n}]
+  window.registrarCSV && registrarCSV(el, ["tipo_y_franja", "n", "p15_kmh", "mediana_kmh", "p85_kmh"], rows.map(r => [r.lab, r.n, r.p15, r.p50, r.p85]));
+  const W = el.clientWidth || 500, rh = 24, m = { l: 170, r: 40, t: 6, b: 26 }, H = m.t + m.b + rows.length * rh;
+  const xmax = Math.max(50, ...rows.map(r => r.p85)) * 1.05, X = v => m.l + v / xmax * (W - m.l - m.r);
+  let g = "";
+  for (let v = 0; v <= xmax; v += 10) g += `<line class="ax" x1="${X(v)}" x2="${X(v)}" y1="${m.t}" y2="${H - m.b}"/><text x="${X(v)}" y="${H - 8}" text-anchor="middle">${v}</text>`;
+  rows.forEach((r, i) => { const y = m.t + i * rh + rh / 2, c = ZCOL(r.z);
+    g += `<g data-i="${i}"><rect x="0" y="${y - rh / 2}" width="${W}" height="${rh}" fill="transparent"/>
+      <text class="lbl" x="${m.l - 10}" y="${y + 4}" text-anchor="end">${r.lab}</text>
+      <line x1="${X(r.p15)}" x2="${X(r.p85)}" y1="${y}" y2="${y}" stroke="${c}" stroke-width="6" stroke-linecap="round" opacity=".55"/>
+      <circle cx="${X(r.p50)}" cy="${y}" r="5" fill="${c}" stroke="${css("--surface")}" stroke-width="2"/>
+      <text x="${X(r.p85) + 8}" y="${y + 4}">${r.p50}</text></g>`; });
+  el.innerHTML = `<svg class="svgc" viewBox="0 0 ${W} ${H}" height="${H}">${g}</svg>`;
+  el.querySelectorAll("g[data-i]").forEach(gr => { const r = rows[+gr.dataset.i];
+    gr.onmousemove = e => showTip(e, `<b>${r.lab}</b><br>mediana ${r.p50} km/h<br>p15 ${r.p15} · p85 ${r.p85}<br>${r.n} actores`);
+    gr.onmouseleave = hideTip; });
+}
+
+function velocidades(A) {
+  const vc = state.vcat, zf = state.zone;
+  const ev = D.events.filter(e => e[4] >= 0 && e[4] < 120 && (zf === -1 || e[1] === zf) && inCat(e[3], vc));
+  const v = ev.map(e => e[4]);
+  const p50 = pct(v, .5), p85 = pct(v, .85);
+  const pc = f => v.length ? (100 * v.filter(f).length / v.length).toFixed(1) + " %" : "–";
+  document.getElementById("v-kpis").innerHTML = [
+    [p50 ?? "–", "mediana (km/h)"], [p85 ?? "–", "percentil 85 (km/h)"],
+    [pc(x => x > 50), "sobre 50 km/h (límite urbano)"], [pc(x => x < 10), "bajo 10 km/h (detenidos o muy lentos)"],
+  ].map(([a, b]) => `<div class="kpi"><div class="v">${a}</div><div class="l">${b}</div></div>`).join("");
+
+  // banda en el tiempo
+  const B = Math.max(60, state.bin), N = Math.ceil(D.density[0].length / B), xs = Array.from({ length: N }, (_, i) => i * B);
+  const buck = xs.map(() => []);
+  for (const e of ev) { const i = Math.floor(e[0] / B); if (i >= 0 && i < N) buck[i].push(e[4]); }
+  const q = k => buck.map(b => b.length >= 3 ? pct(b, k) : null);
+  const lo = q(.15), md = q(.5), hi = q(.85), col = css("--s1");
+  const opts = baseOpts(240, [
+    { label: "p85", stroke: col, width: 1, dash: [4, 4], points: { show: false } },
+    { label: "mediana", stroke: col, width: 2, points: { show: false } },
+    { label: "p15", stroke: col, width: 1, dash: [4, 4], points: { show: false } }]);
+  opts.bands = [{ series: [1, 3], fill: col + "26" }];
+  plots.push(new uPlot(opts, [xs, hi, md, lo], document.getElementById("c-vband")));
+
+  // histograma
+  const hx = Array.from({ length: 36 }, (_, i) => i * 2), hy = hx.map(() => 0);
+  for (const x of v) hy[Math.min(35, Math.floor(x / 2))]++;
+  const w = document.getElementById("c-vhist").clientWidth || 500;
+  const ho = baseOpts(240, [{ label: "actores", fill: col, width: 0, paths: uPlot.paths.bars({ size: [0.9, 40], radius: 0.2, gap: 1 }) }]);
+  Object.assign(ho, { width: w, cursor: { points: { size: 8 } }, hooks: {} });
+  ho.series[0] = { label: "km/h", value: (u, x) => x == null ? "" : `${x}–${x + 2} km/h` };
+  ho.axes[0] = { ...ho.axes[0], values: (u, vals) => vals.map(x => x) };
+  plots.push(new uPlot(ho, [hx, hy], document.getElementById("c-vhist")));
+
+  // rangos por tipo y franja (todas las categorías con >= 20 actores, ignora el selector de tipo)
+  const rows = [];
+  D.cats.forEach((c, ci) => [0, 1, 2].forEach(z => {
+    if (zf !== -1 && z !== zf) return;
+    const a = D.events.filter(e => e[3] === ci && e[1] === z && e[4] >= 0 && e[4] < 120).map(e => e[4]);
+    if (a.length >= 20) rows.push({ lab: `${CAT_LABEL[c]} · ${ZONE_LABEL[z]}`, z, p15: pct(a, .15), p50: pct(a, .5), p85: pct(a, .85), n: a.length });
+  }));
+  svgRanges(document.getElementById("c-vrange"), rows);
+
+  // velocidad vs flujo y vs densidad, por minuto y franja
+  const ptsF = [], ptsD = [];
+  for (const z of (zf === -1 ? [0, 2] : [zf])) {
+    const M = Math.ceil(D.density[0].length / 60);
+    for (let i = 0; i < M; i++) {
+      const sel = ev.filter(e => e[1] === z && Math.floor(e[0] / 60) === i);
+      if (sel.length < 3) continue;
+      const med = pct(sel.map(e => e[4]), .5);
+      const flow = D.events.filter(e => e[1] === z && MOTOR.includes(D.cats[e[3]]) && Math.floor(e[0] / 60) === i).length;
+      const dd = D.density[z].slice(i * 60, i * 60 + 60), den = +(dd.reduce((a, b) => a + b, 0) / dd.length).toFixed(2);
+      ptsF.push({ x: flow, y: med, z, t: i * 60 }); ptsD.push({ x: den, y: med, z, t: i * 60 });
+    }
+  }
+  svgScatter(document.getElementById("c-vflujo"), ptsF, "veh/min", "km/h");
+  svgScatter(document.getElementById("c-vden"), ptsD, "vehículos en escena", "km/h");
+  document.getElementById("v-legend").innerHTML = [...new Set(ptsF.map(p => p.z))]
+    .map(z => `<span><i style="background:${ZCOL(z)}"></i>${ZONE_LABEL[z]}</span>`).join("");
+}
+
+function tables() {
+  document.getElementById("finas").innerHTML = "<tr><th>Clase</th><th class='n'>N</th></tr>" +
+    Object.entries(D.clases_finas).slice(0, 14).map(([k, v]) => `<tr><td>${k}</td><td class="n">${v}</td></tr>`).join("");
+  document.getElementById("marcas").innerHTML = "<tr><th>Tipo</th><th>Marca</th><th class='n'>N</th></tr>" +
+    D.marcas.map(r => `<tr><td>${CAT_LABEL[r.cat] || r.cat}</td><td>${r.vlm_marca}</td><td class="n">${r.n}</td></tr>`).join("");
+}
+
+document.getElementById("dl").onclick = () => {
+  const A = window._agg; const head = ["hora", ...D.cats.map(c => "n_" + c), "vel_cercana", "vel_central", "vel_lejana",
+    "dens_cercana", "dens_central", "dens_lejana", "peatones"];
+  const rows = A.xs.map((x, i) => [fmt(x), ...A.flow.map(a => a[i]), ...A.vel.map(a => a[i] ?? ""), ...A.den.map(a => a[i] ?? ""), A.ped[i]]);
+  const blob = new Blob([[head, ...rows].map(r => r.join(",")).join("\n")], { type: "text/csv" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = `serie_${state.bin}s_${state.zone === -1 ? "todas" : ZONE_LABEL[state.zone]}.csv`; a.click();
+};
+
+const vid = document.getElementById("vid");
+const ON_CHANGE = {
+  src: prev => { // cambiar de video conservando la hora
+    const t = vid.currentTime * D.videos[prev].step, playing = !vid.paused;
+    vid.src = D.videos[state.src].file;
+    vid.addEventListener("loadedmetadata", () => { vid.currentTime = t / srcStep(); vid.playbackRate = state.rate;
+      if (playing) vid.play(); }, { once: true });
+    showMult();
+  },
+  rate: () => { vid.playbackRate = state.rate; showMult(); },
+};
+function showMult() {
+  document.getElementById("mult").textContent = `velocidad efectiva ×${+(srcStep() * state.rate).toFixed(1)} del tiempo real`;
+}
+let lastShown = {};
+function live() {
+  const vis = D.events.filter(e => (state.zone === -1 || e[1] === state.zone));
+  const cnt = D.cats.map(() => 0), byz = D.cats.map(() => [0, 0, 0]);
+  let tot = 0, lastMin = 0;
+  for (const [t, z, , c] of vis) { if (t > videoSec) continue; cnt[c]++; byz[c][z]++; tot++; if (t > videoSec - 60) lastMin++; }
+  const el = document.getElementById("live");
+  if (!el.children.length) {
+    el.innerHTML = D.cats.map((c, i) => `<div class="row"><div class="lab"><span class="sw" style="background:var(--s${i + 1})"></span>
+      <span>${CAT_LABEL[c]}<br><span class="sub" id="lz-${i}"></span></span></div><div class="num" id="ln-${i}">0</div></div>`).join("");
+  }
+  D.cats.forEach((c, i) => {
+    const n = document.getElementById(`ln-${i}`);
+    if (lastShown[i] !== cnt[i]) { n.textContent = cnt[i].toLocaleString("es-CO");
+      if (lastShown[i] !== undefined && cnt[i] > lastShown[i]) { n.classList.remove("bump"); void n.offsetWidth; n.classList.add("bump"); }
+      lastShown[i] = cnt[i]; }
+    document.getElementById(`lz-${i}`).textContent = `cercana ${byz[i][0]} · ciclorruta ${byz[i][1]} · lejana ${byz[i][2]}`;
+    n.parentElement.style.display = (cnt[i] || ["carro", "moto", "bus", "bicicleta"].includes(c)) ? "contents" : "none";
+  });
+  document.getElementById("live-total").textContent = tot.toLocaleString("es-CO");
+  document.getElementById("live-last").textContent = `Último minuto: ${lastMin} actores`;
+}
+vid.addEventListener("timeupdate", () => {
+  videoSec = vid.currentTime * srcStep();
+  document.getElementById("clock").textContent = fmt(videoSec);
+  live();
+  plots.forEach(p => p.redraw(false));
+});
+addEventListener("resize", () => render());
+
+fetch("data.json").then(r => r.json()).then(d => {
+  D = d;
+  const end = fmt(D.density[0].length);
+  document.getElementById("sub").textContent =
+    `${D.t0.slice(0, 10)} · ${fmt(0)}–${end} · ${D.events.length.toLocaleString("es-CO")} cruces · ${D.n_vlm.toLocaleString("es-CO")} actores clasificados por IA`;
+  seg(document.getElementById("f-src"), SOURCES, "src");
+  seg(document.getElementById("f-rate"), RATES, "rate");
+  vid.src = D.videos[0].file; showMult(); live();
+  seg(document.getElementById("f-vcat"), VCATS, "vcat");
+  seg(document.getElementById("f-bin"), BINS, "bin");
+  seg(document.getElementById("f-zone"), ZONE_OPTS, "zone");
+  tables(); render();
+});
+</script>
+</body>
+</html>

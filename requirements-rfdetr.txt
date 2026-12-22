@@ -1,0 +1,2 @@
+# entorno aparte (.venv_rf), solo para la detección v3
+rfdetr==1.11.2

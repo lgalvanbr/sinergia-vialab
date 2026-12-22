@@ -1,0 +1,8 @@
+# ByteTrack ajustado para cámara fija de tráfico a 20 fps
+tracker_type: bytetrack
+track_high_thresh: 0.3
+track_low_thresh: 0.1
+new_track_thresh: 0.35
+track_buffer: 60 # 3 s a 20 fps: tolera oclusiones (buses tapando motos)
+match_thresh: 0.8
+fuse_score: True

@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>if (!location.pathname.endsWith("/") && !location.pathname.endsWith(".html")) location.replace(location.pathname + "/" + location.search + location.hash);</script>
+<title>Conteo Manual</title>
+<style>
+:root { color-scheme: light; --bg: #f4f4f2; --surface: #fcfcfb; --surface-2: #f0efeb; --border: #e2e1dc; --text: #0b0b0b;
+  --text-2: #52514e; --muted: #8a8984; --accent: #2a78d6; --ok: #008300; --bad: #d03b3b;
+  --g1: #2a78d6; --g2: #0f8f8f; --g3: #eb6834; --g4: #c98500; --g5: #6250d6; --g6: #008300; --g7: #e87ba4; --g8: #7a7a72; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; --bg: #111110; --surface: #1a1a19;
+  --surface-2: #232321; --border: #2c2c2a; --text: #f0efec; --text-2: #c3c2b7; --muted: #8d8c86; --accent: #3987e5; --ok: #3aa83a; --bad: #e66767;
+  --g1: #3987e5; --g2: #1aa5a5; --g3: #d95926; --g4: #c98500; --g5: #9085e9; --g6: #2e9e2e; --g7: #d55181; --g8: #8d8c86; } }
+:root[data-theme="dark"] { color-scheme: dark; --bg: #111110; --surface: #1a1a19; --surface-2: #232321; --border: #2c2c2a;
+  --text: #f0efec; --text-2: #c3c2b7; --muted: #8d8c86; --accent: #3987e5; --ok: #3aa83a; --bad: #e66767;
+  --g1: #3987e5; --g2: #1aa5a5; --g3: #d95926; --g4: #c98500; --g5: #9085e9; --g6: #2e9e2e; --g7: #d55181; --g8: #8d8c86; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; padding: 12px 20px; background: var(--surface); border-bottom: 1px solid var(--border); }
+h1 { font-size: 18px; margin: 0; }
+label { color: var(--text-2); font-size: 13px; }
+select, input[type=text], input[type=password] { font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+.tuto { color: var(--accent); font-weight: 600; text-decoration: none; }
+.tuto:hover { text-decoration: underline; }
+.estado { margin-left: auto; font-size: 13px; color: var(--muted); }
+.estado.ok { color: var(--ok); } .estado.err { color: var(--bad); }
+.segs { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 20px; border-bottom: 1px solid var(--border); }
+.segs button { font: inherit; font-size: 13px; padding: 5px 9px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; font-variant-numeric: tabular-nums; }
+.segs button.mio { border-color: var(--accent); }
+.segs button.hecho { background: var(--ok); color: #fff; border-color: var(--ok); }
+.segs button[aria-current="true"] { outline: 3px solid var(--accent); outline-offset: 1px; }
+.segs .sep { width: 100%; height: 0; }
+.segs .tit { font-size: 13px; font-weight: 600; align-self: center; margin-right: 4px; }
+.segs button.prac { border-style: dashed; }
+.segs .ver { margin-left: auto; color: var(--accent); background: none; border: 0; }
+.clave { display: inline-flex; gap: 6px; align-items: center; }
+.clave input { width: 130px; }
+.clave button { font: inherit; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
+.aviso { margin: 0; padding: 8px 20px; background: var(--surface-2); border-bottom: 1px solid var(--border); font-size: 13px; color: var(--text-2); }
+.aviso.err { color: var(--bad); font-weight: 600; }
+.grupo.parada .btns button { min-height: 40px; }
+.grupo.parada h3 small { color: var(--muted); font-weight: 400; font-size: 12px; }
+.segs .leg { color: var(--muted); font-size: 12px; align-self: center; margin-left: 6px; }
+.wrap { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(360px, 1fr); gap: 14px; padding: 14px 20px 30px; }
+.vid { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
+video { width: 100%; border-radius: 8px; background: #000; display: block; }
+.vbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
+.vbar button { font: inherit; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
+.vbar button[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+.hora { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; margin-left: auto; }
+.instr { color: var(--text-2); font-size: 13px; margin: 10px 2px 0; }
+.instr b { color: var(--text); }
+.panel { display: flex; flex-direction: column; gap: 10px; }
+.grupo { background: var(--surface); border: 1px solid var(--border); border-left: 6px solid var(--gc); border-radius: 12px; padding: 8px 10px; }
+.grupo h3 { margin: 0 0 6px; font-size: 14px; display: flex; justify-content: space-between; }
+.grupo h3 span { color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+.btns { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; }
+.btns button { font: inherit; font-weight: 600; text-align: left; padding: 10px 10px; min-height: 48px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--text); cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.btns button:hover { border-color: var(--gc); }
+.btns button:active, .btns button.flash { background: var(--gc); color: #fff; }
+.btns button b { font-variant-numeric: tabular-nums; background: var(--surface); color: var(--text); border-radius: 999px; padding: 1px 8px; font-size: 13px; }
+.log { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
+.log h3 { margin: 0 0 6px; font-size: 14px; display: flex; justify-content: space-between; align-items: center; }
+.log ol { margin: 0; padding: 0; list-style: none; max-height: 220px; overflow: auto; font-size: 13px; }
+.log li { display: flex; gap: 8px; align-items: center; padding: 3px 0; border-bottom: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+.log li button { margin-left: auto; border: 0; background: none; color: var(--bad); cursor: pointer; font: inherit; }
+.log li a { color: var(--accent); cursor: pointer; }
+.acc { display: flex; gap: 8px; flex-wrap: wrap; }
+.acc button { font: inherit; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
+.acc .fin { background: var(--ok); color: #fff; border-color: var(--ok); }
+.total { font-size: 13px; color: var(--text-2); }
+.vacio { padding: 40px; text-align: center; color: var(--muted); }
+kbd { border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; font: 12px ui-monospace, monospace; }
+.modos { display: inline-flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.modos button { font: inherit; padding: 6px 12px; border: 0; background: var(--surface); color: var(--text); cursor: pointer; }
+.modos button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.stage { position: relative; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; border-radius: 8px; }
+.stage.clic video { cursor: crosshair; }
+.chip { position: absolute; top: 10px; left: 10px; padding: 6px 12px; border-radius: 999px; background: var(--gc, var(--accent)); color: #fff;
+  font-weight: 700; font-size: 15px; pointer-events: none; box-shadow: 0 2px 8px #0006; }
+.chip small { font-weight: 500; opacity: .85; margin-left: 6px; }
+.toast { position: absolute; top: 10px; right: 10px; padding: 6px 12px; border-radius: 8px; background: var(--bad); color: #fff; font-weight: 600;
+  pointer-events: none; opacity: 0; transition: opacity .2s; }
+.toast.on { opacity: 1; }
+.modo-clic .btns button.sel { outline: 3px solid var(--gc); outline-offset: 1px; background: var(--gc); color: #fff; }
+.log li.dup { color: var(--muted); text-decoration: line-through; }
+@media (max-width: 1000px) { .wrap { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Conteo manual de tráfico</h1>
+  <label>Evaluador <select id="ev"><option value="">Elige…</option><option>Evaluador 1</option><option>Evaluador 2</option><option>Evaluador 3</option><option value="__otro">Otro nombre…</option></select></label>
+  <input type="text" id="ev-otro" placeholder="Tu nombre" hidden maxlength="40">
+  <span class="clave" id="clave-box" hidden><input type="password" id="clave" placeholder="Clave" autocomplete="current-password" aria-label="Clave del evaluador"><button id="entrar">Entrar</button></span>
+  <a class="tuto" href="tutorial/">¿Cómo contar? Ver tutorial</a>
+  <span class="estado" id="estado"></span>
+</header>
+<p class="aviso" id="aviso" hidden></p>
+<nav class="segs" id="segs" aria-label="Segmentos de 5 minutos"></nav>
+<div class="wrap" id="wrap"><div class="vacio">Elige tu nombre y luego un segmento de 5 minutos. ¿Primera vez? Lee el <a href="tutorial/">tutorial</a> (10 minutos).</div></div>
+
+<template id="tpl">
+  <section class="vid">
+    <div class="stage" id="stage"><video id="vid" muted preload="auto" playsinline></video><canvas id="marcas"></canvas>
+      <span class="chip" id="chip" hidden></span><span class="toast" id="toast"></span></div>
+    <div class="vbar">
+      <span class="modos" role="group" aria-label="Forma de contar"><button data-modo="botones">Botones</button><button data-modo="clic">Clic en el video</button></span>
+      <button id="pp">▶ Reproducir</button><button data-skip="-5">−5 s</button><button data-skip="5">+5 s</button>
+      <span style="color:var(--muted);font-size:12px">velocidad</span>
+      <button data-rate="0.5">×0.5</button><button data-rate="1">×1</button><button data-rate="1.5">×1.5</button><button data-rate="2">×2</button>
+      <span class="hora" id="hora">--:--:--</span>
+    </div>
+    <p class="instr" id="instr-clic" hidden><b>Modo clic:</b> elige el tipo con la <b>rueda del mouse</b> sobre el video (o las teclas <kbd>1</kbd>–<kbd>8</kbd>, o tocando un botón del panel)
+      y <b>haz clic sobre cada actor</b> cuando cruce la línea roja. Si haces clic dos veces en el mismo vehículo, la página lo avisa y no lo suma.
+      <b>Clic derecho</b> o <kbd>Espacio</kbd> pausa y reanuda, <kbd>←</kbd> retrocede 5 s, <kbd>Ctrl</kbd>+<kbd>Z</kbd> deshace. Las paradas de bus se siguen marcando con sus botones.</p>
+    <p class="instr" id="instr-botones">Cuenta cada actor <b>en el momento en que cruza la línea roja</b>, en cualquier sentido y en cualquier carril o andén.
+      No cuentes peatones. Si dudas, pausa (<kbd>Espacio</kbd>) y retrocede (<kbd>←</kbd> 5 s). Puedes ir a velocidad ×0.5 cuando haya mucho tráfico.
+      Si un bus se detiene junto a la línea, marca también <b>Bus se detiene</b> y luego <b>Bus arranca</b> (no suman vehículos). Cada clic se guarda solo. <kbd>Ctrl</kbd>+<kbd>Z</kbd> deshace el último.</p>
+  </section>
+  <section class="panel">
+    <div id="grupos"></div>
+    <div class="log"><h3>Últimos registros <span class="total" id="total"></span></h3><ol id="log"></ol></div>
+    <div class="acc"><button id="undo">Deshacer último</button><button class="fin" id="fin">Terminé este segmento</button></div>
+  </section>
+</template>
+
+<script>
+const CATS = [
+  ["Carro", "--g1", ["Particular", "Taxi amarillo", "Taxi verde", "Taxi blanco"]],
+  ["Camioneta", "--g2", ["Particular", "Blanca", "Taxi amarillo"]],
+  ["Moto", "--g3", ["Gasolina", "Eléctrica"]],
+  ["Bus", "--g4", ["Transporte público", "TransMilenio", "Particular", "Escolar"]],
+  ["Camión", "--g5", ["Turbo", "Furgón", "Doble eje", "Tractocamión"]],
+  ["Bicicleta", "--g6", ["Normal", "Eléctrica"]],
+  ["Patineta", "--g7", ["Patineta"]],
+  ["Otro", "--g8", ["Reciclaje", "Otro"]],
+];
+// Paradas de bus: no son vehículos; marcan cuándo un bus se detiene y cuándo arranca junto a la línea.
+const PARADA = { grupo: "Parada", subs: [["llega", "Bus se detiene"], ["sale", "Bus arranca"]] };
+const etiq = e => e.grupo === "Parada" ? (e.sub === "llega" ? "🚏 Bus se detiene" : "🚏 Bus arranca") : `${e.grupo} · ${e.sub}`;
+const SEGS = Array.from({ length: 28 }, (_, i) => { const m = 7 * 60 + 40 + 5 * i; return `${String(Math.floor(m / 60)).padStart(2, "0")}${String(m % 60).padStart(2, "0")}`; });
+const $ = id => document.getElementById(id);
+let ev = "", seg = null, eventos = [], terminado = false, estadoSrv = {}, saveT;
+// ---- modo clic: categoría activa, cajas del seguimiento (solo para no contar doble; no se muestran)
+const SUBS = CATS.flatMap(([g, col, subs]) => subs.map(s => ({ g, s, col })));
+let modo = "botones", cat = 0, cajas = null, rafId = 0;
+const validos = () => eventos.filter(e => !e.dup);
+let cfg = { auth: false, readonly: false, evaluadores: null }, asig = null, clave = "", autorizado = true, verTodos = false;
+const keyLS = () => `conteo:${ev}:${seg}`;
+const hhmm = s => `${s.slice(0, 2)}:${s.slice(2)}`;
+const horaAbs = t => { const hm = seg.replace("seg_", ""), base = +hm.slice(0, 2) * 3600 + +hm.slice(2) * 60 + t;
+  return [Math.floor(base / 3600), Math.floor(base / 60) % 60, Math.floor(base % 60)].map(x => String(x).padStart(2, "0")).join(":"); };
+function msg(t, cls = "") { const e = $("estado"); e.textContent = t; e.className = "estado " + cls; }
+function aviso(t, cls = "") { const a = $("aviso"); a.hidden = !t; a.textContent = t || ""; a.className = "aviso " + cls; }
+const lsGet = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const lsSet = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
+
+async function cargarEstado() { try { estadoSrv = await (await fetch("estado.json", { cache: "no-store" })).json(); } catch { estadoSrv = {}; } pintarSegs(); }
+function botonSeg(id, n, rotulo) {
+  const b = document.createElement("button"), st = estadoSrv[id] || {}, yo = st[ev], otros = Object.keys(st).filter(k => k !== ev);
+  b.textContent = rotulo + (yo ? (yo.terminado ? " ✓" : ` (${yo.n})`) : "");
+  b.title = (id === asig?.practica ? "Segmento de práctica (no entra en las métricas). " : "") +
+    (otros.length ? "También: " + otros.map(o => `${o}${st[o].terminado ? " ✓" : ""}`).join(", ") : "");
+  if (yo) b.classList.add(yo.terminado ? "hecho" : "mio");
+  if (id === asig?.practica) b.classList.add("prac");
+  if (seg === id) b.setAttribute("aria-current", "true");
+  b.onclick = () => abrir(id); n.appendChild(b);
+}
+function pintarSegs() {
+  const n = $("segs"); n.innerHTML = "";
+  const mios = asig?.evaluadores?.[ev];
+  const add = (tag, cls, txt) => { const e = document.createElement(tag); e.className = cls; e.textContent = txt; n.appendChild(e); return e; };
+  if (mios && !verTodos) {
+    const reales = mios.filter(s => s !== asig.practica), hechos = reales.filter(s => estadoSrv[s]?.[ev]?.terminado).length;
+    add("span", "tit", `Tus segmentos (${hechos}/${reales.length} terminados):`);
+    mios.forEach((s, i) => botonSeg(s, n, s === asig.practica ? `Práctica ${hhmm(s.slice(4))}` : `${i}. ${hhmm(s.slice(4))}`));
+  } else {
+    if (mios) add("span", "tit", "Todos los segmentos:");
+    SEGS.forEach(s => botonSeg("seg_" + s, n, hhmm(s)));
+  }
+  add("span", "leg", "azul = en curso · verde = terminado" + (asig ? " · borde punteado = práctica" : ""));
+  if (mios) { const v = add("button", "ver", verTodos ? "ver solo los míos" : "ver todos (28)"); v.onclick = () => { verTodos = !verTodos; pintarSegs(); }; }
+}
+async function abrir(id) {
+  if (!ev) { msg("Primero elige tu nombre", "err"); return; }
+  if (cfg.auth && !autorizado) { msg("Primero escribe tu clave y pulsa Entrar", "err"); $("clave").focus(); return; }
+  seg = id; terminado = false; eventos = [];
+  try { const r = await fetch(`conteos/${seg}__${ev.replace(/ /g, "_")}.json`, { cache: "no-store" });
+    if (r.ok) { const d = await r.json(); eventos = d.eventos; terminado = d.terminado; } } catch {}
+  if (!eventos.length) { try { const l = JSON.parse(lsGet(keyLS()) || "null"); if (l) eventos = l; } catch {} }
+  const w = $("wrap"); w.innerHTML = ""; w.appendChild($("tpl").content.cloneNode(true));
+  const v = $("vid"); v.src = `videos/${seg}.mp4`;
+  $("pp").onclick = () => v.paused ? v.play() : v.pause();
+  v.onplay = () => $("pp").textContent = "❚❚ Pausar"; v.onpause = () => $("pp").textContent = "▶ Reproducir";
+  v.ontimeupdate = () => $("hora").textContent = horaAbs(v.currentTime);
+  document.querySelectorAll("[data-skip]").forEach(b => b.onclick = () => v.currentTime = Math.max(0, v.currentTime + +b.dataset.skip));
+  document.querySelectorAll("[data-rate]").forEach(b => b.onclick = () => { v.playbackRate = +b.dataset.rate;
+    document.querySelectorAll("[data-rate]").forEach(x => x.setAttribute("aria-pressed", x === b)); });
+  document.querySelector('[data-rate="1"]').setAttribute("aria-pressed", "true");
+  const g = $("grupos");
+  CATS.forEach(([grupo, col, subs]) => { const d = document.createElement("div"); d.className = "grupo"; d.style.setProperty("--gc", `var(${col})`);
+    d.innerHTML = `<h3>${grupo} <span data-gt="${grupo}">0</span></h3><div class="btns">${subs.map(s =>
+      `<button data-g="${grupo}" data-s="${s}">${s}<b data-n="${grupo}|${s}">0</b></button>`).join("")}</div>`;
+    d.querySelectorAll("button").forEach(b => b.onclick = () => registrar(b)); g.appendChild(d); });
+  const dp = document.createElement("div"); dp.className = "grupo parada"; dp.style.setProperty("--gc", "var(--text-2)");
+  dp.innerHTML = `<h3>Paradas de bus <small>no cuentan como vehículos: marca cuando un bus se detiene junto a la línea y cuando arranca</small></h3><div class="btns">${
+    PARADA.subs.map(([s, l]) => `<button data-g="Parada" data-s="${s}">${l}<b data-n="Parada|${s}">0</b></button>`).join("")}</div>`;
+  dp.querySelectorAll("button").forEach(b => b.onclick = () => registrar(b)); g.appendChild(dp);
+  cajas = null; fetch(`cajas/${seg}.json`).then(r => r.ok ? r.json() : null).then(d => cajas = d).catch(() => {});
+  document.querySelectorAll("[data-modo]").forEach(b => b.onclick = () => ponerModo(b.dataset.modo));
+  ponerModo(lsGet("conteo:modo") || "botones");
+  v.addEventListener("click", clicVideo);
+  $("stage").addEventListener("contextmenu", e => { e.preventDefault(); v.paused ? v.play() : v.pause(); });  // clic derecho = pausa/reanuda
+  $("stage").addEventListener("wheel", e => { if (modo !== "clic") return; e.preventDefault();
+    elegirCat((cat + (e.deltaY > 0 ? 1 : -1) + SUBS.length) % SUBS.length); }, { passive: false });
+  cancelAnimationFrame(rafId); const loop = () => { dibujarMarcas(); rafId = requestAnimationFrame(loop); }; loop();
+  $("undo").onclick = () => { eventos.pop(); cambio(); };
+  $("fin").onclick = () => { terminado = !terminado; cambio(); };
+  pintar(); pintarSegs();
+  msg(eventos.length ? `${eventos.length} registros cargados` : (id === asig?.practica ? "Segmento de práctica: no entra en las métricas" : "Listo para contar"), "ok");
+}
+function registrar(b) {
+  if (modo === "clic" && b.dataset.g !== "Parada") { elegirCat(SUBS.findIndex(x => x.g === b.dataset.g && x.s === b.dataset.s)); return; }
+  const v = $("vid"), t = +v.currentTime.toFixed(2);
+  eventos.push({ t, hora: horaAbs(t), grupo: b.dataset.g, sub: b.dataset.s, id: Date.now() + Math.random().toString(36).slice(2, 6) });
+  b.classList.add("flash"); setTimeout(() => b.classList.remove("flash"), 180); cambio();
+}
+function cambio() { pintar(); lsSet(keyLS(), JSON.stringify(eventos));
+  clearTimeout(saveT); msg("guardando…"); saveT = setTimeout(guardar, 400); }
+async function guardar() {
+  if (cfg.readonly) { msg("modo solo lectura: el conteo queda solo en este navegador", "err"); return; }
+  try { const r = await fetch("api/conteo", { method: "POST", headers: { "Content-Type": "application/json", "X-Clave": clave },
+      body: JSON.stringify({ evaluador: ev, segmento: seg, eventos, terminado }) });
+    if (r.status === 401 || r.status === 403) { let e = "Clave incorrecta"; try { e = (await r.json()).error || e; } catch {}
+      autorizado = false; lsSet("conteo:clave:" + ev, null);
+      aviso(`${e}: no se guardó en el servidor (queda copia en este navegador). Escribe tu clave y pulsa Entrar; se guardará al siguiente clic.`, "err");
+      msg(e, "err"); return; }
+    if (!r.ok) throw new Error(r.status);
+    const nv = validos().filter(e => e.grupo !== "Parada").length;
+    msg(`guardado · ${nv} vehículos${terminado ? " · segmento terminado ✓" : ""}`, "ok"); cargarEstado();
+  } catch (e) { msg("no se pudo guardar en el servidor (queda copia en este navegador): " + e.message, "err"); }
+}
+function pintar() {
+  const c = {}; validos().forEach(e => { c[e.grupo + "|" + e.sub] = (c[e.grupo + "|" + e.sub] || 0) + 1; c[e.grupo] = (c[e.grupo] || 0) + 1; });
+  document.querySelectorAll("[data-n]").forEach(b => b.textContent = c[b.dataset.n] || 0);
+  document.querySelectorAll("[data-gt]").forEach(b => b.textContent = c[b.dataset.gt] || 0);
+  const np = c["Parada"] || 0;
+  $("total").textContent = `${validos().length - np} vehículos` + (np ? ` · ${np} marcas de parada` : "");
+  $("fin").textContent = terminado ? "Segmento terminado ✓ (clic para reabrir)" : "Terminé este segmento";
+  $("log").innerHTML = eventos.slice(-30).reverse().map(e => `<li${e.dup ? ' class="dup" title="Clic repetido sobre un actor ya contado: no suma"' : ""}><a data-t="${e.t}" title="Ir a ese momento">${e.hora}</a> ${etiq(e)}${e.modo === "clic" ? " 🖱" : ""}<button data-del="${e.id}" aria-label="Borrar">✕</button></li>`).join("");
+  document.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { eventos = eventos.filter(x => x.id !== b.dataset.del); cambio(); });
+  document.querySelectorAll("[data-t]").forEach(a => a.onclick = () => { $("vid").currentTime = Math.max(0, +a.dataset.t - 2); });
+}
+addEventListener("keydown", e => {
+  const v = $("vid"); if (!v || e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+  if (e.code === "Space") { e.preventDefault(); v.paused ? v.play() : v.pause(); }
+  else if (e.key === "ArrowLeft") { e.preventDefault(); v.currentTime = Math.max(0, v.currentTime - 5); }
+  else if (e.key === "ArrowRight") { e.preventDefault(); v.currentTime += 5; }
+  else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); eventos.pop(); cambio(); }
+  else if (modo === "clic" && /^[1-8]$/.test(e.key)) { const g = CATS[+e.key - 1][0]; const i = SUBS.findIndex(x => x.g === g);
+    elegirCat(SUBS[cat].g === g ? (SUBS[cat + 1]?.g === g ? cat + 1 : i) : i); }
+});
+
+// ---- modo clic
+function ponerModo(m) {
+  modo = m; lsSet("conteo:modo", m);
+  document.querySelectorAll("[data-modo]").forEach(b => b.setAttribute("aria-pressed", b.dataset.modo === m));
+  $("stage").classList.toggle("clic", m === "clic"); $("wrap").classList.toggle("modo-clic", m === "clic");
+  $("instr-clic").hidden = m !== "clic"; $("instr-botones").hidden = m === "clic"; $("chip").hidden = m !== "clic";
+  $("vid").controls = false; elegirCat(cat);
+}
+function elegirCat(i) {
+  if (i < 0) return; cat = i; const c = SUBS[i];
+  const chip = $("chip"); if (!chip) return;
+  chip.style.setProperty("--gc", `var(${c.col})`); chip.innerHTML = `${c.g}<small>${c.g === c.s ? "" : c.s}</small>`;
+  document.querySelectorAll(".btns button").forEach(b => b.classList.toggle("sel", modo === "clic" && b.dataset.g === c.g && b.dataset.s === c.s));
+}
+function aPixeles(e) {  // clic -> píxeles del video original (1280x720), respetando el letterbox de object-fit
+  const v = $("vid"), r = v.getBoundingClientRect(), W = v.videoWidth || 1280, H = v.videoHeight || 720;
+  const s = Math.min(r.width / W, r.height / H), ox = (r.width - W * s) / 2, oy = (r.height - H * s) / 2;
+  return [Math.round((e.clientX - r.left - ox) / s), Math.round((e.clientY - r.top - oy) / s)];
+}
+function cajaEn(t, x, y) {  // actor del seguimiento bajo el punto (cuadro muestreado más cercano y vecinos)
+  if (!cajas) return null;
+  const paso = cajas.paso, f0 = Math.round(t * cajas.fps / paso) * paso, PAD = 10;
+  for (const f of [f0, f0 - paso, f0 + paso]) {
+    const bs = (cajas.f[f] || []).filter(([, x1, y1, x2, y2]) => x >= x1 - PAD && x <= x2 + PAD && y >= y1 - PAD && y <= y2 + PAD);
+    if (bs.length) {  // preferir vehículos sobre personas (conductor de moto) y la caja más pequeña
+      bs.sort((a, b) => (a[5] === 5) - (b[5] === 5) || (a[3] - a[1]) * (a[4] - a[2]) - (b[3] - b[1]) * (b[4] - b[2]));
+      return { id: bs[0][0], clase: cajas.clases[bs[0][5]] };
+    }
+  }
+  return null;
+}
+function posActor(id, t) {  // centro de la caja del actor en el cuadro muestreado más cercano (el círculo sigue al vehículo)
+  if (!cajas) return null;
+  const f0 = Math.round(t * cajas.fps / cajas.paso) * cajas.paso;
+  for (const f of [f0, f0 - cajas.paso, f0 + cajas.paso]) {
+    const b = (cajas.f[f] || []).find(b => b[0] === id);
+    if (b) return [(b[1] + b[3]) / 2, (b[2] + b[4]) / 2];
+  }
+  return null;
+}
+function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("on"); clearTimeout(toast.k); toast.k = setTimeout(() => e.classList.remove("on"), 1400); }
+function clicVideo(e) {
+  if (modo !== "clic") return;
+  const v = $("vid"), t = +v.currentTime.toFixed(2), [x, y] = aPixeles(e), c = SUBS[cat];
+  if (x < 0 || y < 0 || x > 1280 || y > 720) return;
+  const k = cajaEn(t, x, y);
+  // doble conteo: mismo actor del seguimiento ya contado, o (sin caja) otro clic muy cerca en espacio y tiempo
+  const dup = validos().some(o => o.modo === "clic" && (k ? o.obj === k.id :
+    (o.obj == null && Math.abs(o.t - t) < 1.2 && Math.hypot(o.x - x, o.y - y) < 60)));
+  eventos.push({ t, hora: horaAbs(t), grupo: c.g, sub: c.s, modo: "clic", x, y, obj: k ? k.id : null, clase_modelo: k ? k.clase : null,
+    dup, id: Date.now() + Math.random().toString(36).slice(2, 6) });
+  if (dup) toast("Ya lo contaste: no suma");
+  cambio();
+}
+function dibujarMarcas() {
+  const cv = $("marcas"), v = $("vid"); if (!cv || !v) return;
+  const r = cv.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+  const cw = Math.round(r.width * dpr), ch = Math.round(r.height * dpr);
+  if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }  // el alto cambia cuando carga el video
+  const ctx = cv.getContext("2d"); ctx.clearRect(0, 0, cv.width, cv.height);
+  if (modo !== "clic") return;
+  const W = v.videoWidth || 1280, H = v.videoHeight || 720, s = Math.min(r.width / W, r.height / H) * dpr,
+    ox = (cv.width - W * s) / 2, oy = (cv.height - H * s) / 2, now = v.currentTime, css = getComputedStyle(document.documentElement);
+  for (const e of eventos) {
+    if (e.modo !== "clic") continue;
+    const age = now - e.t; if (age < -0.1 || age > 2) continue;
+    const p = e.obj != null ? posActor(e.obj, now) : null, px = p ? p[0] : e.x, py = p ? p[1] : e.y;
+    const a = 1 - Math.max(0, age) / 2, col = e.dup ? css.getPropertyValue("--bad") : css.getPropertyValue(SUBS.find(x => x.g === e.grupo)?.col || "--accent");
+    ctx.globalAlpha = a; ctx.lineWidth = 3 * dpr; ctx.strokeStyle = col.trim() || "#2a78d6";
+    ctx.beginPath(); ctx.arc(ox + px * s, oy + py * s, 16 * dpr, 0, 7); ctx.stroke();
+    ctx.font = `600 ${13 * dpr}px system-ui`; ctx.fillStyle = ctx.strokeStyle;
+    ctx.fillText(e.dup ? "repetido" : e.sub, ox + px * s + 20 * dpr, oy + py * s + 5 * dpr);
+  }
+  ctx.globalAlpha = 1;
+}
+
+// ---- identidad y clave
+async function entrar(silencioso = false) {
+  clave = $("clave").value.trim();
+  if (!ev) { msg("Primero elige tu nombre", "err"); return; }
+  if (!clave) { autorizado = false; if (!silencioso) msg("Escribe tu clave", "err"); return; }
+  try {
+    const r = await fetch("api/login", { method: "POST", headers: { "Content-Type": "application/json", "X-Clave": clave }, body: JSON.stringify({ evaluador: ev }) });
+    if (r.ok) { autorizado = true; lsSet("conteo:clave:" + ev, clave); aviso(""); msg(`Hola, ${ev}. Elige un segmento.`, "ok"); pintarSegs(); return; }
+    let e = "Clave incorrecta"; try { e = (await r.json()).error || e; } catch {}
+    autorizado = false; lsSet("conteo:clave:" + ev, null);
+    aviso(`${e} para ${ev}. Revisa mayúsculas y minúsculas o pide la clave al coordinador.`, "err"); msg(e, "err");
+  } catch (err) { msg("No hay conexión con el servidor: " + err.message, "err"); }
+}
+function setEv(n) {
+  ev = n.trim(); lsSet("conteo:ev", ev); seg = null;
+  $("wrap").innerHTML = '<div class="vacio">' + (cfg.auth ? "Escribe tu clave, pulsa Entrar y elige un segmento." : "Elige un segmento de 5 minutos.") + "</div>";
+  if (cfg.auth) { autorizado = false; $("clave").value = lsGet("conteo:clave:" + ev) || ""; aviso(""); if ($("clave").value) entrar(true); }
+  pintarSegs();
+}
+async function init() {
+  try { const r = await fetch("api/config", { cache: "no-store" }); if (r.ok) cfg = await r.json(); } catch {}
+  try { const r = await fetch("asignaciones.json", { cache: "no-store" }); if (r.ok) asig = await r.json(); } catch {}
+  const sel = $("ev");
+  if (cfg.auth) {  // con claves: solo nombres registrados
+    sel.innerHTML = '<option value="">Elige…</option>' + cfg.evaluadores.map(n => `<option>${n}</option>`).join("");
+    $("clave-box").hidden = false; autorizado = false;
+  }
+  if (cfg.readonly) aviso("Versión de solo lectura: puedes probar la interfaz, pero los conteos no se guardan en el servidor.");
+  sel.onchange = e => { const o = e.target.value === "__otro"; $("ev-otro").hidden = !o; if (!o) setEv(e.target.value); else $("ev-otro").focus(); };
+  $("ev-otro").onchange = e => setEv(e.target.value);
+  $("entrar").onclick = () => entrar();
+  $("clave").onkeydown = e => { if (e.key === "Enter") entrar(); };
+  // ?ev=<nombre> en el enlace de cada evaluador (solo el nombre; la clave nunca va en la URL)
+  const g = new URLSearchParams(location.search).get("ev") || lsGet("conteo:ev");
+  if (g) { const opt = [...sel.options].find(o => o.value === g || o.text === g);
+    if (opt) { sel.value = opt.value; setEv(g); }
+    else if (!cfg.auth) { sel.value = "__otro"; $("ev-otro").hidden = false; $("ev-otro").value = g; setEv(g); } }
+  cargarEstado();
+}
+init();
+</script>
+</body>
+</html>

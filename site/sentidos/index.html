@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>if (!location.pathname.endsWith("/") && !location.pathname.endsWith(".html")) location.replace(location.pathname + "/" + location.search + location.hash);</script>
+<title>Sentidos y carriles</title>
+<script src="/nav.js?v=20261216d" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uplot@1.6.30/dist/uPlot.min.css">
+<script src="https://cdn.jsdelivr.net/npm/uplot@1.6.30/dist/uPlot.iife.min.js"></script>
+<script src="/csvdl.js?v=20261210"></script>
+<style>
+:root { color-scheme: light; --bg: #f4f4f2; --surface: #fcfcfb; --surface-2: #f0efeb; --border: #e2e1dc; --text: #0b0b0b;
+  --text-2: #52514e; --muted: #8a8984; --grid: #ecebe7; --accent: #2a78d6;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; --s6: #008300; --s7: #6250d6; --s8: #e34948; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; --bg: #111110; --surface: #1a1a19;
+  --surface-2: #232321; --border: #2c2c2a; --text: #f0efec; --text-2: #c3c2b7; --muted: #8d8c86; --grid: #262624; --accent: #3987e5;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #008300; --s7: #9085e9; --s8: #e66767; } }
+:root[data-theme="dark"] { color-scheme: dark; --bg: #111110; --surface: #1a1a19; --surface-2: #232321; --border: #2c2c2a;
+  --text: #f0efec; --text-2: #c3c2b7; --muted: #8d8c86; --grid: #262624; --accent: #3987e5;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #008300; --s7: #9085e9; --s8: #e66767; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { padding: 18px 24px 4px; }
+h1 { font-size: 21px; margin: 0 0 4px; font-weight: 700; }
+.lead { color: var(--text-2); margin: 0; max-width: 1000px; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 24px 0; align-items: center; }
+.filters label { color: var(--muted); font-size: 12px; margin-left: 6px; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.seg button { border: 0; background: none; color: var(--text-2); padding: 5px 11px; font: inherit; font-size: 13px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+main { padding: 12px 24px 40px; display: grid; gap: 16px; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; min-width: 0; }
+.full { grid-column: 1 / -1; }
+.card h2 { font-size: 13px; font-weight: 650; margin: 0 0 4px; color: var(--text-2); text-transform: uppercase; letter-spacing: .04em; }
+.card .note { color: var(--muted); font-size: 12px; margin: 4px 0 8px; }
+.card img { width: 100%; border-radius: 8px; display: block; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 13px; }
+td, th { padding: 5px 6px; border-bottom: 1px solid var(--grid); text-align: right; }
+td:first-child, th:first-child, td.l, th.l { text-align: left; }
+th { color: var(--muted); font-weight: 600; font-size: 12px; }
+.scroll { overflow: auto; max-height: 480px; }
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.kpis > div { background: var(--surface-2); border-radius: 10px; padding: 8px 10px; }
+.kpis b { display: block; font-size: 24px; font-variant-numeric: tabular-nums; }
+.kpis span { color: var(--text-2); font-size: 12px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--text-2); margin-top: 8px; }
+.legend i { display: inline-block; width: 18px; height: 4px; border-radius: 2px; margin-right: 6px; vertical-align: 3px; }
+.u-legend { font-size: 12px; color: var(--text-2); } .uplot { font-family: inherit; }
+ul.m { margin: 4px 0 0 18px; padding: 0; color: var(--text-2); }
+a { color: var(--accent); }
+@media (max-width: 950px) { main { grid-template-columns: 1fr; padding: 0 16px 32px; } header, .filters { padding-left: 16px; padding-right: 16px; } .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Sentidos de circulación, carriles y contravías</h1>
+  <p class="lead">Los 7.498 actores contados (juego A), separados por calzada, sentido y carril. La página también muestra los cambios de carril dentro de la escena,
+    quiénes circulan en contravía y por qué borde de la imagen entra y sale cada actor. La calzada <b>cercana</b> baja hacia la cámara, la <b>ciclorruta</b> central es bidireccional
+    y la calzada <b>lejana</b> se aleja de la cámara.</p>
+</header>
+<div class="filters">
+  <label>Intervalo</label><div class="seg" id="f-bin"></div>
+  <label>Tipo</label><div class="seg" id="f-cat"></div>
+</div>
+<main>
+  <section class="card full"><div class="kpis" id="kpis"></div></section>
+
+  <section class="card">
+    <h2>Trayectorias de ejemplo por sentido y carril</h2>
+    <p class="note">Hasta 6 actores por calzada, sentido y carril, todos sin cambio de carril. En rojo, contravías confirmadas. Las líneas blancas son las tres líneas de conteo
+      y los círculos marcan los límites entre carriles que se estimaron en cada una.</p>
+    <img src="escena_sentidos.jpg" alt="Trayectorias por sentido y carril">
+    <div class="legend"><span><i style="background:#ffb43c"></i>Cercana, hacia la cámara</span><span><i style="background:#3ca0ff"></i>Lejana, alejándose</span>
+      <span><i style="background:#50dc50"></i>Ciclorruta, hacia la cámara</span><span><i style="background:#e65ac8"></i>Ciclorruta, alejándose</span><span><i style="background:#f02828"></i>Contravía confirmada</span></div>
+  </section>
+  <section class="card">
+    <h2>Calzada × sentido × tipo</h2>
+    <div class="scroll"><table id="t-cs"></table></div>
+  </section>
+
+  <section class="card full">
+    <h2>Flujo por calzada y sentido</h2>
+    <p class="note">Actores por intervalo según la hora de cruce de la línea principal. Usa los filtros de arriba para cambiar el intervalo o el tipo de vehículo.</p>
+    <div id="c-flujo"></div>
+  </section>
+
+  <section class="card">
+    <h2>Participación por carril</h2>
+    <div class="filters" style="padding:0 0 6px"><label>Calzada</label><div class="seg" id="f-cz"></div></div>
+    <p class="note">Porcentaje de los actores de la calzada en cada carril. El carril 1 es el que va junto al separador central y el número crece hacia el andén. En la ciclorruta, el 1 es el lado de los bolardos (cerca de la calzada cercana).</p>
+    <div id="c-pct"></div>
+  </section>
+  <section class="card">
+    <h2>Carril × tipo</h2>
+    <div class="scroll"><table id="t-carril"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Contravías y cambios de carril en el tiempo</h2>
+    <p class="note">Contravías confirmadas y actores con al menos un cambio de carril, por intervalo.</p>
+    <div id="c-cv"></div>
+  </section>
+  <section class="card">
+    <h2>Cambios de carril y contravías</h2>
+    <table id="t-cambios"></table>
+    <p class="note" style="margin-top:12px">Contravías por calzada y tipo. Una contravía se <b>confirma</b> cuando el track dura al menos 1 s, se desplaza 50 px o más y no se recuperó con una sola línea.
+      Las demás son tracks de 3 a 8 cuadros cuyo sentido es ruido.</p>
+    <table id="t-cv"></table>
+  </section>
+
+  <section class="card full">
+    <h2>Origen y destino dentro de la escena (borde de entrada → borde de salida)</h2>
+    <p class="note">«Fondo» es el extremo lejano de la vía, cerca del horizonte. «Interior» significa que el track empieza o termina dentro de la imagen, por oclusión, por un vehículo grande o porque el detector perdió al actor.
+      Las entradas o salidas por la izquierda, la derecha o abajo de la calzada cercana corresponden a giros, accesos o vehículos que salen por el borde del cuadro.</p>
+    <div class="scroll"><table id="t-od"></table></div>
+  </section>
+
+  <section class="card full">
+    <h2>Método</h2>
+    <ul class="m">
+      <li><b>Coordenada lateral:</b> cada línea de conteo es una transversal real que apunta al punto de fuga transversal de la escena. Por eso la posición del cruce <i>a lo largo de la línea</i> sirve como coordenada lateral, sin la distorsión que la perspectiva introduce en el sentido longitudinal.</li>
+      <li><b>Carriles:</b> en cada línea y calzada, los centros de carril son los picos más prominentes de la distribución (KDE) de los cruces de carros, buses y camiones. Las motos y las bicicletas no se usan porque circulan entre carriles.
+        Se buscan 3 carriles en la cercana, 3 en la lejana y 2 lados en la ciclorruta, según la demarcación visible. Los límites entre carriles quedan en el mínimo de la distribución entre dos picos.
+        <span id="valid"></span></li>
+      <li><b>Cambio de carril:</b> se cuenta cuando un actor cruza dos líneas consecutivas en carriles distintos y además se desplaza al menos 0,6 carriles. Ese desplazamiento se mide con la posición interpolada entre los centros de carril de cada línea, lo que evita contar como cambio a quien va sobre la raya.</li>
+      <li><b>Contravía:</b> en las calzadas, es circular en el sentido opuesto al dominante (más del 90 % del flujo). En la ciclorruta, es ir por el lado que usa más del 80 % del flujo del otro sentido.</li>
+      <li><b>Limitación:</b> el punto de apoyo es el centro inferior de la caja. En vehículos altos o vistos de lado ese punto se corre hacia la cámara, de modo que los buses y camiones pueden quedar asignados medio carril más hacia el andén. En las patinetas, que se detectan como personas, el sesgo es distinto.</li>
+    </ul>
+  </section>
+</main>
+<script>
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const $ = id => document.getElementById(id);
+const nf = (x, d = 0) => x == null || Number.isNaN(x) ? "–" : (+x).toLocaleString("es-CO", { maximumFractionDigits: d, minimumFractionDigits: d });
+const CZL = { cercana: "Cercana", central: "Ciclorruta", lejana: "Lejana" };
+const SEL = { hacia_camara: "hacia la cámara", alejandose: "alejándose" };
+const CATL = { carro: "Carros", moto: "Motos", bus: "Buses", camion: "Camiones", bicicleta: "Bicicletas", otro: "Otros" };
+const CATS = Object.keys(CATL);
+const T0 = Date.parse("2023-09-08T07:40:00");
+const fmt = s => new Date(T0 + s * 1000).toTimeString().slice(0, 5);
+let D, st = { bin: "5min", cat: "", cz: "cercana" }, plots = [];
+function seg(id, opts, key, cb) { const el = $(id); el.innerHTML = "";
+  for (const [l, v] of opts) { const b = document.createElement("button"); b.textContent = l; b.setAttribute("aria-pressed", st[key] === v);
+    b.onclick = () => { st[key] = v; seg(id, opts, key, cb); cb(); }; el.appendChild(b); } }
+function opts(el, h, series, extra = {}) {
+  return Object.assign({ width: $(el).clientWidth || 600, height: h, scales: { x: { time: false } },
+    series: [{ label: "Hora", value: (u, v) => v == null ? "" : fmt(v) }, ...series], cursor: { points: { size: 7 } },
+    axes: [{ values: (u, vs) => vs.map(fmt), stroke: css("--muted"), grid: { stroke: css("--grid") }, ticks: { show: false } },
+      { stroke: css("--muted"), grid: { stroke: css("--grid") }, ticks: { show: false }, size: 48 }] }, extra);
+}
+const S = () => D["serie_" + st.bin];
+const col = (s, name) => s[name] || s.t.map(() => 0);
+function sumCols(s, pred) { const keys = Object.keys(s).filter(k => k !== "t" && pred(k)); return s.t.map((_, i) => keys.reduce((a, k) => a + s[k][i], 0)); }
+function graficas() {
+  plots.forEach(p => p.destroy()); plots = [];
+  const s = S();
+  const combos = [["cercana", "hacia_camara", "--s2"], ["lejana", "alejandose", "--s1"], ["central", "hacia_camara", "--s3"], ["central", "alejandose", "--s5"],
+    ["cercana", "alejandose", "--s8"], ["lejana", "hacia_camara", "--s7"]];
+  const ser = combos.map(([cz, se]) => sumCols(s, k => k.startsWith(`n_${cz}_${se}_`) && (!st.cat || k.endsWith("_" + st.cat))));
+  plots.push(new uPlot(opts("c-flujo", 280, combos.map(([cz, se, c]) => ({ label: `${CZL[cz]} ${SEL[se]}`, stroke: css(c), width: 2, points: { show: false } }))), [s.t, ...ser], $("c-flujo")));
+  // % por carril
+  const lanes = Object.keys(s).filter(k => k.startsWith(`pct_${st.cz}_c`)).sort();
+  const LC = ["--s1", "--s2", "--s3", "--s4"];
+  plots.push(new uPlot(opts("c-pct", 240, lanes.map((k, i) => ({ label: "Carril " + k.slice(k.lastIndexOf("_c") + 2), stroke: css(LC[i]), width: 2, points: { show: false }, spanGaps: true,
+    value: (u, v) => v == null ? "" : nf(v, 1) + " %" })), { scales: { x: { time: false }, y: { range: [0, 100] } } }), [s.t, ...lanes.map(k => s[k])], $("c-pct")));
+  // contravías y cambios
+  const bars = uPlot.paths.bars({ size: [0.85, 40], gap: 1 });
+  plots.push(new uPlot(opts("c-cv", 240, [
+    { label: "Contravías confirmadas", stroke: css("--s8"), fill: css("--s8"), width: 0, paths: bars, points: { show: false } },
+    { label: "Con cambio de carril", stroke: css("--s1"), width: 2, points: { show: false }, scale: "y2" }],
+    { scales: { x: { time: false }, y2: {} }, axes: [{ values: (u, vs) => vs.map(fmt), stroke: css("--muted"), grid: { stroke: css("--grid") }, ticks: { show: false } },
+      { stroke: css("--s8"), grid: { stroke: css("--grid") }, ticks: { show: false }, size: 40 }, { scale: "y2", side: 1, stroke: css("--s1"), grid: { show: false }, ticks: { show: false }, size: 44 }] }),
+    [s.t, sumCols(s, k => k.startsWith("contravia_")), sumCols(s, k => k.startsWith("cambio_carril_"))], $("c-cv")));
+}
+function tablas() {
+  const R = D.resumen;
+  const tot = R.total;
+  const cv = R.contravia.filter(r => r.contravia_confirmada).reduce((a, r) => a + r.n, 0);
+  const cvAll = R.contravia.reduce((a, r) => a + r.n, 0);
+  const camb = R.cambios.reduce((a, r) => a + r.con_cambio, 0), cambN = R.cambios.reduce((a, r) => a + r.n, 0);
+  const csum = (cz, se) => R.calzada_sentido.filter(r => r.calzada === cz && (!se || r.sentido === se)).reduce((a, r) => a + r.n, 0);
+  $("kpis").innerHTML = `<div><b>${nf(tot)}</b><span>actores contados: ${CATS.map(c => `${CATL[c].toLowerCase()} ${nf(R.por_cat[c] || 0)}`).join(" · ")}</span></div>
+    <div><b>${nf(csum("cercana", "hacia_camara"))} · ${nf(csum("lejana", "alejandose"))}</b><span>calzada cercana hacia la cámara · calzada lejana alejándose</span></div>
+    <div><b>${nf(100 * camb / cambN, 1)} %</b><span>actores con al menos un cambio de carril (${nf(camb)} de ${nf(cambN)} que cruzan 2 líneas o más)</span></div>
+    <div><b>${nf(cv)}</b><span>contravías confirmadas (${nf(cvAll)} candidatas)</span></div>`;
+  // calzada × sentido × tipo
+  const rows = [];
+  for (const cz of ["cercana", "central", "lejana"]) for (const se of ["hacia_camara", "alejandose"]) {
+    const r = R.calzada_sentido_cat.filter(x => x.calzada === cz && x.sentido === se); if (!r.length) continue;
+    const by = Object.fromEntries(r.map(x => [x.cat, x.n])); const t = r.reduce((a, x) => a + x.n, 0);
+    rows.push(`<tr><td>${CZL[cz]}</td><td class="l">${SEL[se]}</td>${CATS.map(c => `<td>${nf(by[c] || 0)}</td>`).join("")}<td><b>${nf(t)}</b></td><td>${nf(100 * t / csum(cz), 1)} %</td></tr>`);
+  }
+  $("t-cs").innerHTML = `<tr><th>Calzada</th><th class="l">Sentido</th>${CATS.map(c => `<th>${CATL[c]}</th>`).join("")}<th>Total</th><th>% de la calzada</th></tr>` + rows.join("");
+  // carril × tipo
+  const cr = [];
+  for (const cz of ["cercana", "central", "lejana"]) {
+    const r = R.carril.filter(x => x.calzada === cz); const lanes = [...new Set(r.map(x => x.carril))].sort();
+    const tcz = r.reduce((a, x) => a + x.n, 0);
+    for (const l of lanes) { const by = Object.fromEntries(r.filter(x => x.carril === l).map(x => [x.cat, x.n])); const t = Object.values(by).reduce((a, b) => a + b, 0);
+      cr.push(`<tr><td>${CZL[cz]}</td><td>${l}</td>${CATS.map(c => `<td>${nf(by[c] || 0)}</td>`).join("")}<td><b>${nf(t)}</b></td><td>${nf(100 * t / tcz, 1)} %</td></tr>`); }
+  }
+  $("t-carril").innerHTML = `<tr><th>Calzada</th><th>Carril</th>${CATS.map(c => `<th>${CATL[c]}</th>`).join("")}<th>Total</th><th>%</th></tr>` + cr.join("");
+  $("t-cambios").innerHTML = `<tr><th>Calzada</th><th class="l">Tipo</th><th>Cruzan 2+ líneas</th><th>Con cambio</th><th>%</th></tr>` +
+    R.cambios.map(r => `<tr><td>${CZL[r.calzada]}</td><td class="l">${CATL[r.cat]}</td><td>${nf(r.n)}</td><td>${nf(r.con_cambio)}</td><td>${nf(100 * r.con_cambio / r.n, 1)} %</td></tr>`).join("");
+  const cvk = {};
+  for (const r of R.contravia) { const k = `${r.calzada}|${r.cat}`; cvk[k] = cvk[k] || { cz: r.calzada, cat: r.cat, tipo: r.tipo_contravia, c: 0, n: 0 }; cvk[k].n += r.n; if (r.contravia_confirmada) cvk[k].c += r.n; }
+  $("t-cv").innerHTML = `<tr><th>Calzada</th><th class="l">Tipo</th><th class="l">Clase de contravía</th><th>Candidatas</th><th>Confirmadas</th></tr>` +
+    Object.values(cvk).sort((a, b) => b.c - a.c).map(r => `<tr><td>${CZL[r.cz]}</td><td class="l">${CATL[r.cat]}</td><td class="l">${r.tipo === "lado_opuesto_ciclorruta" ? "lado opuesto de la ciclorruta" : "sentido opuesto de la calzada"}</td><td>${nf(r.n)}</td><td><b>${nf(r.c)}</b></td></tr>`).join("");
+  // OD
+  const bordes = ["fondo", "izquierda", "derecha", "abajo", "interior"];
+  const od = [];
+  for (const cz of ["cercana", "central", "lejana"]) for (const se of ["hacia_camara", "alejandose"]) {
+    const r = R.od.filter(x => x.calzada === cz && x.sentido === se); if (!r.length) continue;
+    const t = r.reduce((a, x) => a + x.n, 0);
+    for (const e of bordes) { const rr = r.filter(x => x.entrada === e); if (!rr.length) continue;
+      const by = Object.fromEntries(rr.map(x => [x.salida, x.n]));
+      od.push(`<tr><td>${CZL[cz]} ${SEL[se]}</td><td class="l">${e}</td>${bordes.map(b => `<td>${by[b] ? nf(by[b]) : ""}</td>`).join("")}<td>${nf(100 * rr.reduce((a, x) => a + x.n, 0) / t, 1)} %</td></tr>`); }
+  }
+  $("t-od").innerHTML = `<tr><th>Calzada y sentido</th><th class="l">Entra por</th>${bordes.map(b => `<th>sale por ${b}</th>`).join("")}<th>% de la calzada y sentido</th></tr>` + od.join("");
+  // validación con la marca
+  const g = R.geo.secundaria, gp = R.geo.principal;
+  $("valid").textContent = `Comprobación con la marca de carril de la escena (raya blanca entre los carriles 1 y 2 de la cercana): en la línea principal, el límite estimado entre esos carriles queda en t=${nf(gp.cercana.limites[1], 3)}
+    y la marca en t=${nf(gp.t_marca_cercana, 3)}; en la secundaria, en t=${nf(g.cercana.limites[1], 3)} frente a t=${nf(g.t_marca_cercana, 3)}. En la secundaria, el límite entre los carriles 2 y 3 coincide con la línea naranja del carril preferencial.`;
+}
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(graficas, 200); });
+fetch("data_sentidos.json", { cache: "no-store" }).then(r => r.json()).then(d => {
+  D = d;
+  seg("f-bin", [["1 min", "1min"], ["5 min", "5min"]], "bin", graficas);
+  seg("f-cat", [["Todos", ""], ...CATS.map(c => [CATL[c], c])], "cat", graficas);
+  seg("f-cz", [["Cercana", "cercana"], ["Ciclorruta", "central"], ["Lejana", "lejana"]], "cz", graficas);
+  tablas(); graficas();
+});
+</script>
+</body>
+</html>

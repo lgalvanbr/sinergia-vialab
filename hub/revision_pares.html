@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisión de pares A–B</title>
+<style>
+:root { color-scheme: light; --bg: #f4f4f2; --surface: #fcfcfb; --border: #e2e1dc; --text: #0b0b0b; --text-2: #52514e;
+  --muted: #8a8984; --accent: #2a78d6; --ok: #008300; --bad: #d03b3b; --unk: #b07800; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; --bg: #111110; --surface: #1a1a19;
+  --border: #2c2c2a; --text: #f0efec; --text-2: #c3c2b7; --muted: #8d8c86; --accent: #3987e5; --ok: #3aa83a; --bad: #e66767; --unk: #d9a21b; } }
+:root[data-theme="dark"] { color-scheme: dark; --bg: #111110; --surface: #1a1a19; --border: #2c2c2a; --text: #f0efec;
+  --text-2: #c3c2b7; --muted: #8d8c86; --accent: #3987e5; --ok: #3aa83a; --bad: #e66767; --unk: #d9a21b; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { padding: 16px 24px 8px; display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: baseline; }
+h1 { font-size: 20px; margin: 0; font-weight: 650; }
+a { color: var(--accent); }
+.help { color: var(--muted); font-size: 12.5px; padding: 0 24px 12px; max-width: 900px; }
+kbd { border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; font: 12px ui-monospace, monospace; }
+main { padding: 0 24px 40px; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; outline: none; display: flex; flex-direction: column; gap: 8px; }
+.card.sel, .card:focus-visible { box-shadow: 0 0 0 3px var(--accent); }
+.card[data-e="mismo"] { border-color: var(--bad); } .card[data-e="distinto"] { border-color: var(--ok); } .card[data-e="no_se"] { border-color: var(--unk); }
+.imgs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.imgs figure { margin: 0; }
+.imgs img { width: 100%; height: 200px; object-fit: contain; background: #000; border-radius: 6px; display: block; }
+.imgs figcaption { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.meta { font-size: 12.5px; color: var(--text-2); }
+.actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.actions button { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 8px; padding: 6px 10px; font: inherit; cursor: pointer; }
+.actions button[data-v="mismo"][aria-pressed="true"] { background: var(--bad); color: #fff; border-color: var(--bad); }
+.actions button[data-v="distinto"][aria-pressed="true"] { background: var(--ok); color: #fff; border-color: var(--ok); }
+.actions button[data-v="no_se"][aria-pressed="true"] { background: var(--unk); color: #fff; border-color: var(--unk); }
+.status { margin-left: auto; font-size: 12px; color: var(--muted); }
+@media (max-width: 600px) { header, .help, main { padding-left: 16px; padding-right: 16px; } main { grid-template-columns: 1fr; } }
+</style>
+<script src="/nav.js?v=20261216b" defer></script>
+</head>
+<body>
+<header><h1>¿Misma moto contada dos veces?</h1><span id="prog" class="meta">Cargando…</span><a href="revision.html">← casos borde</a></header>
+<p class="help">Izquierda: moto que contó el juego A (líneas cercanas). Derecha: moto que solo contó el juego B (líneas lejanas), unos segundos antes o después.
+Si es la <b>misma moto</b>, B la contó dos veces y se descarta; si son <b>distintas</b>, es una moto que A había perdido y se suma.
+Teclado: <kbd>←</kbd>/<kbd>→</kbd> moverse · <kbd>1</kbd> misma · <kbd>2</kbd> distintas · <kbd>3</kbd> no sé · <kbd>0</kbd> deshacer.</p>
+<main id="grid"></main>
+<script>
+let ITEMS = [], VAL = {}, sel = 0;
+const LAB = { mismo: "Misma moto (duplicado)", distinto: "Distintas (nueva)", no_se: "No sé" };
+function prog() { const v = Object.values(VAL); document.getElementById("prog").textContent =
+  `${v.length} de ${ITEMS.length} revisados · ${v.filter(x => x.estado === "mismo").length} misma · ${v.filter(x => x.estado === "distinto").length} distintas`; }
+async function guardar(it, estado) {
+  const c = document.querySelector(`[data-key="${CSS.escape(it.key)}"]`), st = c.querySelector(".status");
+  st.textContent = "guardando…";
+  try {
+    const r = await fetch("api/validacion", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ key: it.key, estado, archivo: "pares" }) });
+    if (!r.ok) throw new Error(r.status);
+    if (estado === "pendiente") delete VAL[it.key]; else VAL[it.key] = { estado };
+    st.textContent = "guardado"; pintar(c, it); prog();
+  } catch (e) { st.textContent = "no se pudo guardar (" + e.message + ")"; }
+}
+function pintar(c, it) { const e = VAL[it.key]?.estado || ""; c.dataset.e = e;
+  c.querySelectorAll("[data-v]").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === e)); }
+function draw() {
+  const g = document.getElementById("grid"); g.innerHTML = "";
+  ITEMS.forEach((it, i) => {
+    const c = document.createElement("article"); c.className = "card"; c.tabIndex = 0; c.dataset.key = it.key;
+    c.innerHTML = `<div class="imgs"><figure><img src="${it.img_A}" alt="Moto contada por A"><figcaption>Juego A</figcaption></figure>
+      <figure><img src="${it.img_B}" alt="Moto vista solo por B"><figcaption>Juego B · ${it.hora}</figcaption></figure></div>
+      <div class="meta">${it.calzada} · ${it.sentido.replace("_", " ")} · propuesta automática: <b>${it.auto}</b>${it.sim != null ? ` · similitud ${it.sim}` : ""}
+      ${it.juez ? `<br>IA: ${it.juez}` : ""}</div>
+      <div class="actions">${Object.entries(LAB).map(([v, l]) => `<button data-v="${v}">${l}</button>`).join("")}<span class="status"></span></div>`;
+    c.querySelectorAll("[data-v]").forEach(b => b.onclick = () => guardar(it, b.dataset.v));
+    c.onfocus = () => { sel = i; marcar(); };
+    pintar(c, it); g.appendChild(c);
+  });
+  marcar();
+}
+function marcar() { document.querySelectorAll(".card").forEach((c, i) => c.classList.toggle("sel", i === sel)); }
+addEventListener("keydown", e => {
+  const cs = [...document.querySelectorAll(".card")]; if (!cs.length) return; const it = ITEMS[sel];
+  if (e.key === "ArrowRight") { sel = Math.min(sel + 1, cs.length - 1); cs[sel].focus(); e.preventDefault(); }
+  else if (e.key === "ArrowLeft") { sel = Math.max(sel - 1, 0); cs[sel].focus(); e.preventDefault(); }
+  else if (e.key === "1") guardar(it, "mismo"); else if (e.key === "2") guardar(it, "distinto");
+  else if (e.key === "3") guardar(it, "no_se"); else if (e.key === "0") guardar(it, "pendiente");
+});
+Promise.all([fetch("revision/pares_items.json", { cache: "no-store" }).then(r => r.json()),
+  fetch("revision/pares.json", { cache: "no-store" }).then(r => r.ok ? r.json() : {}).catch(() => ({}))])
+  .then(([it, v]) => { ITEMS = it; VAL = v; prog(); draw(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,427 @@
+{
+ "fuente": "https://datosabiertos.bogota.gov.co/dataset/flota-vinculada-del-sitp (TransMilenio S.A., CC-BY-4.0)",
+ "nota": "Corte de junio y noviembre de 2023; el video es del 8-sep-2023. Sin placas.",
+ "junio": {
+  "n": 11052,
+  "por_servicio": {
+   "URBANO": 7637,
+   "TRONCAL": 2090,
+   "ALIMENTADOR": 579,
+   "ALIMENTADOR_V": 360,
+   "PADRON": 272,
+   "COMPLEMENTARIO": 107,
+   "ESPECIAL": 6,
+   "ALIMENTADOR_ESPECIAL": 1
+  },
+  "ALIMENTADOR": {
+   "n": 579,
+   "tipo_vehiculo": {
+    "ALIMENTADOR (80)": 0.7565,
+    "ALIMENTADOR (80) GAS": 0.2211,
+    "ALIMENTADOR (50)": 0.0225
+   },
+   "norma": {
+    "EURO V": 0.6321,
+    "EURO VI": 0.2211,
+    "HÍBRIDO (DIESEL EURO V ELÉCTRICO)": 0.0881,
+    "EURO IV": 0.0449,
+    "EURO III": 0.0138
+   },
+   "marca": {
+    "VOLVO": 0.6166,
+    "SCANIA": 0.2573,
+    "BLUEBIRD": 0.0864,
+    "MERCEDES BENZ": 0.0276,
+    "HINO": 0.0086,
+    "AYCO": 0.0035
+   },
+   "anio_modelo_mediana": 2015.0,
+   "anio_modelo_p10_p90": [
+    2014.0,
+    2020.0
+   ]
+  },
+  "ALIMENTADOR_ESPECIAL": {
+   "n": 1,
+   "tipo_vehiculo": {
+    "ALIMENTADOR ESP 80": 1.0
+   },
+   "norma": {
+    "EURO V": 1.0
+   },
+   "marca": {
+    "VOLVO": 1.0
+   },
+   "anio_modelo_mediana": 2014.0,
+   "anio_modelo_p10_p90": [
+    2014.0,
+    2014.0
+   ]
+  },
+  "ALIMENTADOR_V": {
+   "n": 360,
+   "tipo_vehiculo": {
+    "ALIMENTADOR 80 E-DV": 0.7972,
+    "ALIMENTADOR 50 E": 0.2028
+   },
+   "norma": {
+    "ELÉCTRICO": 0.9917,
+    "EURO V": 0.0083
+   },
+   "marca": {
+    "BYD": 0.9556,
+    "YUTONG": 0.0361,
+    "BLUEBIRD": 0.0083
+   },
+   "anio_modelo_mediana": 2021.0,
+   "anio_modelo_p10_p90": [
+    2021.0,
+    2021.0
+   ]
+  },
+  "COMPLEMENTARIO": {
+   "n": 107,
+   "tipo_vehiculo": {
+    "BUS (50)": 0.486,
+    "BUS (80)": 0.4766,
+    "BUS (80) GAS": 0.0374
+   },
+   "norma": {
+    "EURO V": 0.4953,
+    "EURO IV": 0.3551,
+    "(<) A EURO IV": 0.1121,
+    "EURO VI GNC": 0.0374
+   },
+   "marca": {
+    "BLUEBIRD": 0.4486,
+    "CHEVROLET": 0.3832,
+    "MERCEDES BENZ": 0.1028,
+    "SCANIA": 0.0374,
+    "VOLVO": 0.028
+   },
+   "anio_modelo_mediana": 2014.0,
+   "anio_modelo_p10_p90": [
+    2010.0,
+    2015.0
+   ]
+  },
+  "ESPECIAL": {
+   "n": 6,
+   "tipo_vehiculo": {
+    "BUS (40)": 1.0
+   },
+   "norma": {
+    "EURO IV": 0.6667,
+    "(<) A EURO IV": 0.3333
+   },
+   "marca": {
+    "CHEVROLET": 1.0
+   },
+   "anio_modelo_mediana": 2015.0,
+   "anio_modelo_p10_p90": [
+    2010.0,
+    2015.0
+   ]
+  },
+  "PADRON": {
+   "n": 272,
+   "tipo_vehiculo": {
+    "PADRON DUAL": 1.0
+   },
+   "norma": {
+    "HÍBRIDO (DIESEL EURO V ELÉCTRICO)": 0.8419,
+    "EURO V": 0.1581
+   },
+   "marca": {
+    "VOLVO": 0.886,
+    "MERCEDES BENZ": 0.1103,
+    "BLUEBIRD": 0.0037
+   },
+   "anio_modelo_mediana": 2014.0,
+   "anio_modelo_p10_p90": [
+    2012.0,
+    2014.0
+   ]
+  },
+  "TRONCAL": {
+   "n": 2090,
+   "tipo_vehiculo": {
+    "BIARTICULADO": 0.366,
+    "ARTICULADO": 0.2789,
+    "BIARTICULADO GAS": 0.2694,
+    "ARTICULADO GAS": 0.0856
+   },
+   "norma": {
+    "EURO VI": 0.355,
+    "EURO V-CON FILTRO": 0.3354,
+    "EURO V": 0.2038,
+    "EURO II": 0.0522,
+    "EURO IV": 0.034,
+    "EURO III": 0.0196
+   },
+   "marca": {
+    "VOLVO": 0.645,
+    "SCANIA": 0.355
+   },
+   "anio_modelo_mediana": 2020.0,
+   "anio_modelo_p10_p90": [
+    2012.0,
+    2020.0
+   ]
+  },
+  "URBANO": {
+   "n": 7637,
+   "tipo_vehiculo": {
+    "BUS (50)": 0.3479,
+    "BUS (80)": 0.2337,
+    "BUS (80) GAS": 0.1307,
+    "BUS (40)": 0.0965,
+    "BUS (50) ELECTRICO": 0.088,
+    "BUS (80) ELECTRICO": 0.0589,
+    "BUS (50) GAS": 0.0347,
+    "BUS (19)": 0.0096
+   },
+   "norma": {
+    "EURO V": 0.4287,
+    "EURO VI GNC": 0.1654,
+    "ELÉCTRICO": 0.1469,
+    "EURO IV": 0.1236,
+    "(<) A EURO IV": 0.0969,
+    "EURO VI": 0.0312,
+    "EURO V  ELÉCTRICO": 0.0073
+   },
+   "marca": {
+    "MERCEDES BENZ": 0.2002,
+    "CHEVROLET": 0.179,
+    "SCANIA": 0.1734,
+    "BYD": 0.1469,
+    "VOLVO": 0.1192,
+    "THOMAS BUILT": 0.0579,
+    "BLUEBIRD": 0.0445,
+    "AGRALE": 0.0399,
+    "VOLKSWAGEN": 0.022,
+    "HINO": 0.0165,
+    "INTERNACIONAL": 0.0005
+   },
+   "anio_modelo_mediana": 2015.0,
+   "anio_modelo_p10_p90": [
+    2012.0,
+    2022.0
+   ]
+  }
+ },
+ "noviembre": {
+  "n": 10989,
+  "por_servicio": {
+   "URBANO": 7573,
+   "TRONCAL": 2089,
+   "ALIMENTADOR": 583,
+   "ALIMENTADOR_V": 360,
+   "PADRON": 272,
+   "COMPLEMENTARIO": 105,
+   "ESPECIAL": 6,
+   "ALIMENTADOR_ESPECIAL": 1
+  },
+  "ALIMENTADOR": {
+   "n": 583,
+   "tipo_vehiculo": {
+    "ALIMENTADOR (80)": 0.7496,
+    "ALIMENTADOR (80) GAS": 0.2298,
+    "ALIMENTADOR (50)": 0.0206
+   },
+   "norma": {
+    "EURO V": 0.6244,
+    "EURO VI": 0.2298,
+    "HÍBRIDO (DIESEL EURO V ELÉCTRICO)": 0.0858,
+    "EURO IV": 0.0446,
+    "EURO III": 0.0137,
+    "EURO VI-GNC": 0.0017
+   },
+   "marca": {
+    "VOLVO": 0.6106,
+    "SCANIA": 0.2659,
+    "BLUEBIRD": 0.0858,
+    "MERCEDES BENZ": 0.0274,
+    "HINO": 0.0069,
+    "AYCO": 0.0034
+   },
+   "anio_modelo_mediana": 2015.0,
+   "anio_modelo_p10_p90": [
+    2014.0,
+    2020.0
+   ]
+  },
+  "ALIMENTADOR_ESPECIAL": {
+   "n": 1,
+   "tipo_vehiculo": {
+    "ALIMENTADOR ESP 80": 1.0
+   },
+   "norma": {
+    "EURO V": 1.0
+   },
+   "marca": {
+    "VOLVO": 1.0
+   },
+   "anio_modelo_mediana": 2014.0,
+   "anio_modelo_p10_p90": [
+    2014.0,
+    2014.0
+   ]
+  },
+  "ALIMENTADOR_V": {
+   "n": 360,
+   "tipo_vehiculo": {
+    "ALIMENTADOR 80 E-DV": 0.7972,
+    "ALIMENTADOR 50 E": 0.2028
+   },
+   "norma": {
+    "ELÉCTRICO": 0.9917,
+    "EURO V": 0.0083
+   },
+   "marca": {
+    "BYD": 0.9556,
+    "YUTONG": 0.0361,
+    "BLUEBIRD": 0.0083
+   },
+   "anio_modelo_mediana": 2021.0,
+   "anio_modelo_p10_p90": [
+    2021.0,
+    2021.0
+   ]
+  },
+  "COMPLEMENTARIO": {
+   "n": 105,
+   "tipo_vehiculo": {
+    "BUS (80)": 0.4857,
+    "BUS (50)": 0.4762,
+    "BUS (80) GAS": 0.0381
+   },
+   "norma": {
+    "EURO V": 0.5048,
+    "EURO IV": 0.3619,
+    "(<) A EURO IV": 0.0952,
+    "EURO VI GNC": 0.0381
+   },
+   "marca": {
+    "BLUEBIRD": 0.4571,
+    "CHEVROLET": 0.381,
+    "MERCEDES BENZ": 0.0952,
+    "SCANIA": 0.0381,
+    "VOLVO": 0.0286
+   },
+   "anio_modelo_mediana": 2014.0,
+   "anio_modelo_p10_p90": [
+    2012.0,
+    2015.0
+   ]
+  },
+  "ESPECIAL": {
+   "n": 6,
+   "tipo_vehiculo": {
+    "BUS (40)": 1.0
+   },
+   "norma": {
+    "EURO IV": 0.6667,
+    "(<) A EURO IV": 0.3333
+   },
+   "marca": {
+    "CHEVROLET": 1.0
+   },
+   "anio_modelo_mediana": 2015.0,
+   "anio_modelo_p10_p90": [
+    2010.0,
+    2015.0
+   ]
+  },
+  "PADRON": {
+   "n": 272,
+   "tipo_vehiculo": {
+    "PADRON DUAL": 1.0
+   },
+   "norma": {
+    "HÍBRIDO (DIESEL EURO V ELÉCTRICO)": 0.8419,
+    "EURO V": 0.1581
+   },
+   "marca": {
+    "VOLVO": 0.886,
+    "MERCEDES BENZ": 0.1103,
+    "BLUEBIRD": 0.0037
+   },
+   "anio_modelo_mediana": 2014.0,
+   "anio_modelo_p10_p90": [
+    2012.0,
+    2014.0
+   ]
+  },
+  "TRONCAL": {
+   "n": 2089,
+   "tipo_vehiculo": {
+    "BIARTICULADO": 0.3662,
+    "ARTICULADO": 0.2791,
+    "BIARTICULADO GAS": 0.269,
+    "ARTICULADO GAS": 0.0857
+   },
+   "norma": {
+    "EURO VI": 0.3547,
+    "EURO V-CON FILTRO": 0.3356,
+    "EURO V": 0.2039,
+    "EURO II": 0.0522,
+    "EURO IV": 0.034,
+    "EURO III": 0.0196
+   },
+   "marca": {
+    "VOLVO": 0.6453,
+    "SCANIA": 0.3547
+   },
+   "anio_modelo_mediana": 2020.0,
+   "anio_modelo_p10_p90": [
+    2012.0,
+    2020.0
+   ]
+  },
+  "URBANO": {
+   "n": 7573,
+   "tipo_vehiculo": {
+    "BUS (50)": 0.3461,
+    "BUS (80)": 0.2348,
+    "BUS (80) GAS": 0.1319,
+    "BUS (40)": 0.0947,
+    "BUS (50) ELECTRICO": 0.0887,
+    "BUS (80) ELECTRICO": 0.0594,
+    "BUS (50) GAS": 0.035,
+    "BUS (19)": 0.0094
+   },
+   "norma": {
+    "EURO V": 0.4323,
+    "EURO VI GNC": 0.1639,
+    "ELÉCTRICO": 0.1482,
+    "EURO IV": 0.1244,
+    "(<) A EURO IV": 0.0835,
+    "EURO VI": 0.0314,
+    "EURO V  ELÉCTRICO": 0.0058,
+    "EURO III": 0.0045,
+    "EURO VI-GNC": 0.003,
+    "HÍBRIDO (DIESEL EURO V ELÉCTRICO)": 0.0016,
+    "EURO II": 0.0015
+   },
+   "marca": {
+    "MERCEDES BENZ": 0.2014,
+    "SCANIA": 0.175,
+    "CHEVROLET": 0.1738,
+    "BYD": 0.1482,
+    "VOLVO": 0.1192,
+    "THOMAS BUILT": 0.0586,
+    "BLUEBIRD": 0.0446,
+    "AGRALE": 0.0401,
+    "VOLKSWAGEN": 0.0222,
+    "HINO": 0.0165,
+    "INTERNACIONAL": 0.0004
+   },
+   "anio_modelo_mediana": 2015.0,
+   "anio_modelo_p10_p90": [
+    2012.0,
+    2022.0
+   ]
+  }
+ }
+}

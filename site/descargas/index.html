@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>if (!location.pathname.endsWith("/") && !location.pathname.endsWith(".html")) location.replace(location.pathname + "/" + location.search + location.hash);</script>
+<title>Descargas de Datos</title>
+<style>
+:root { color-scheme: light; --bg: #f5f5f2; --surface: #ffffff; --surface-2: #f0efea; --border: #e3e2dc; --text: #121211;
+  --text-2: #4c4b47; --muted: #86857f; --accent: #2a78d6; --accent-ink: #1c5cab; --accent-2: #e7effa; --warn: #855700; --warn-bg: #fbf2df; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; --bg: #0f0f0e; --surface: #191918;
+  --surface-2: #222220; --border: #2d2d2a; --text: #f1f0ec; --text-2: #c4c3b9; --muted: #8e8d86; --accent: #3987e5; --accent-ink: #86b6ef;
+  --accent-2: #17263a; --warn: #e3b866; --warn-bg: #2b2415; } }
+:root[data-theme="dark"] { color-scheme: dark; --bg: #0f0f0e; --surface: #191918; --surface-2: #222220; --border: #2d2d2a;
+  --text: #f1f0ec; --text-2: #c4c3b9; --muted: #8e8d86; --accent: #3987e5; --accent-ink: #86b6ef; --accent-2: #17263a; --warn: #e3b866; --warn-bg: #2b2415; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+a { color: var(--accent-ink); }
+
+/* ---- cabecera */
+.hero { position: relative; color: #fff; background: #111 url("img/hero.jpg") center / cover no-repeat; }
+.hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8,10,14,.92) 0%, rgba(8,10,14,.78) 45%, rgba(8,10,14,.25) 100%); }
+.hero .in { position: relative; max-width: 1200px; margin: 0 auto; padding: 56px 24px 44px; }
+.kicker { font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; opacity: .75; }
+.hero h1 { font-size: clamp(28px, 4vw, 44px); line-height: 1.08; margin: 10px 0 12px; letter-spacing: -0.025em; max-width: 640px; }
+.hero p { margin: 0; max-width: 560px; color: rgba(255,255,255,.82); font-size: 16px; }
+.stats { display: flex; flex-wrap: wrap; gap: 10px 34px; margin: 26px 0 26px; }
+.stats div b { display: block; font-size: 26px; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.stats div span { font-size: 12.5px; opacity: .72; }
+.ctas { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-weight: 600; font-size: 14.5px; cursor: pointer;
+  background: var(--accent); color: #fff; border: 1px solid var(--accent); border-radius: 10px; padding: 10px 16px; white-space: nowrap; font-family: inherit; }
+.btn:hover { filter: brightness(1.08); }
+.btn.ghost { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.35); color: #fff; font-weight: 500; }
+.btn.sec { background: var(--surface); color: var(--text); border-color: var(--border); font-weight: 500; }
+.btn.sec:hover { border-color: var(--accent); color: var(--accent-ink); filter: none; }
+.btn svg { width: 16px; height: 16px; flex: none; }
+
+/* ---- layout */
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px 72px; display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 40px; }
+aside { position: sticky; top: 0; align-self: start; padding-top: 34px; max-height: 100vh; overflow: auto; }
+aside .t { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 8px; }
+aside a { display: flex; justify-content: space-between; gap: 8px; text-decoration: none; color: var(--text-2); font-size: 14px; padding: 6px 10px; border-radius: 8px; }
+aside a:hover { background: var(--surface-2); color: var(--text); }
+aside a.on { background: var(--accent-2); color: var(--accent-ink); font-weight: 600; }
+aside a small { color: var(--muted); font-variant-numeric: tabular-nums; }
+aside .back { margin-top: 18px; font-size: 13px; color: var(--accent-ink); }
+section.grp { padding-top: 34px; scroll-margin-top: 8px; }
+section.grp > h2 { font-size: 22px; margin: 0 0 4px; letter-spacing: -0.015em; }
+section.grp > p.gd { margin: 0 0 18px; color: var(--text-2); max-width: 720px; }
+
+/* ---- proceso */
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; counter-reset: s; }
+.steps li { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; scroll-margin-top: 12px; transition: border-color .2s, box-shadow .2s; }
+.steps li:target { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-2); }
+.steps .n { display: inline-block; font: 700 11.5px ui-monospace, monospace; color: var(--accent-ink); background: var(--accent-2); border-radius: 6px; padding: 1px 7px; margin-right: 6px; }
+.steps b { font-size: 14.5px; }
+.steps p { margin: 6px 0 0; color: var(--text-2); font-size: 13px; line-height: 1.5; }
+
+/* ---- archivos */
+.file { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 22px; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 14px; padding: 16px; margin-bottom: 14px; scroll-margin-top: 12px; }
+.file .ph { display: block; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: var(--surface-2); aspect-ratio: 16 / 9; align-self: start; cursor: zoom-in; }
+.file .ph img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .3s; }
+.file .ph:hover img { transform: scale(1.03); }
+.file h3 { margin: 0; font-size: 18px; letter-spacing: -0.01em; }
+.chipline { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin: 4px 0 10px; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.fn { font: 12.5px ui-monospace, monospace; color: var(--text-2); background: var(--surface-2); border-radius: 6px; padding: 1px 7px; }
+.que { margin: 0 0 12px; color: var(--text); }
+.row { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 4px 14px; margin: 6px 0; font-size: 14px; }
+.row .k { color: var(--muted); font-size: 12.5px; padding-top: 2px; }
+.row .v { color: var(--text-2); }
+.chips { display: flex; flex-wrap: wrap; gap: 4px 2px; align-items: center; }
+.chips a { text-decoration: none; font-size: 12px; color: var(--accent-ink); background: var(--accent-2); border-radius: 6px; padding: 1px 7px; white-space: nowrap; }
+.chips a:hover { text-decoration: underline; }
+.chips i { color: var(--muted); font-style: normal; font-size: 11px; margin: 0 2px; }
+.warn { display: flex; gap: 8px; background: var(--warn-bg); color: var(--warn); border-radius: 9px; padding: 7px 11px; font-size: 13.5px; margin-top: 10px; }
+.acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.cols { display: none; margin-top: 12px; border-top: 1px solid var(--border); padding-top: 8px; }
+.cols.open { display: block; }
+.cols table { border-collapse: collapse; width: 100%; font-size: 13px; }
+.cols td { border-bottom: 1px solid var(--border); padding: 5px 8px; vertical-align: top; }
+.cols td:first-child { font: 12px ui-monospace, monospace; white-space: nowrap; width: 1%; color: var(--text); }
+.cols td:last-child { color: var(--text-2); }
+
+/* ---- videos */
+.vids { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.vid { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+.vid img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: #111; }
+.vid div { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.vid b { font-size: 15px; }
+.vid span { color: var(--text-2); font-size: 13px; }
+.vid .btn { margin-top: auto; align-self: flex-start; }
+footer { color: var(--muted); font-size: 13px; margin-top: 40px; border-top: 1px solid var(--border); padding-top: 16px; }
+
+dialog { border: 0; padding: 0; background: transparent; max-width: 96vw; }
+dialog img { max-width: 96vw; max-height: 90vh; border-radius: 10px; display: block; }
+dialog::backdrop { background: rgba(0,0,0,.85); }
+
+@media (max-width: 960px) {
+  .wrap { grid-template-columns: 1fr; gap: 0; }
+  aside { position: static; max-height: none; padding-top: 18px; display: flex; flex-wrap: wrap; gap: 6px; }
+  aside .t, aside .back { display: none; }
+  aside a { border: 1px solid var(--border); background: var(--surface); border-radius: 999px; padding: 5px 12px; }
+  .steps { grid-template-columns: 1fr 1fr; }
+  .file { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) { .hero .in, .wrap { padding-left: 16px; padding-right: 16px; } .steps { grid-template-columns: 1fr; } .row { grid-template-columns: 1fr; gap: 0; } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="in">
+    <div class="kicker">SinergIA · Uniandes · Tráfico y emisiones</div>
+    <h1>Datos de tráfico y emisiones de una vía de Bogotá</h1>
+    <p>Lo que se extrajo automáticamente del video del 8 de septiembre de 2023, entre las 07:40 y las 10:00: quién pasó, a qué velocidad, qué vehículos son y cuánto emiten. Cada archivo explica qué es y de dónde sale.</p>
+    <div class="stats" id="stats"></div>
+    <div class="ctas">
+      <a class="btn" id="zip" href="/datos/todos_los_datos.zip" download>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>Todos los CSV</a>
+      <a class="btn ghost" href="/datos/diccionario_columnas.csv" download>Diccionario de columnas</a>
+      <a class="btn ghost" href="#proceso">Cómo se generaron</a>
+    </div>
+  </div>
+</header>
+<div class="wrap">
+  <aside id="side" aria-label="Secciones"></aside>
+  <main id="main">
+    <section class="grp" id="proceso">
+      <h2>Cómo se generaron los datos</h2>
+      <p class="gd">Nueve pasos, del video al dato. Cada archivo indica de qué pasos sale; al hacer clic en uno te trae aquí.</p>
+      <ol class="steps" id="steps"></ol>
+    </section>
+    <div id="groups"></div>
+    <section class="grp" id="videos">
+      <h2>Videos</h2>
+      <p class="gd">El video anotado con las detecciones, las líneas de conteo y el conteo acumulado.</p>
+      <div class="vids" id="vids"></div>
+    </section>
+    <footer>CSV separado por comas, punto decimal y codificación UTF-8 (se abre directo en Excel). Horas en hora local de Bogotá. No se leen ni publican placas.
+      Para ver los datos en gráficas interactivas: <a href="/">hub de tráfico y emisiones</a>.</footer>
+  </main>
+</div>
+<dialog id="zoom"><img id="zoom-img" alt=""></dialog>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const tam = b => b > 1e9 ? (b / 1e9).toFixed(2).replace(".", ",") + " GB" : b > 1e6 ? (b / 1e6).toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round(b / 1e3)) + " KB";
+const nf = n => n.toLocaleString("es-CO");
+const slug = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const GDESC = {
+  "Series de tiempo": "Conteos, velocidades, densidad y emisiones del tramo por intervalo de tiempo. Para cruzar con las mediciones de contaminantes.",
+  "Actores": "Cada vehículo, bicicleta o patineta contado, uno por fila, con todo lo que se sabe de él.",
+  "Velocidad y cinemática": "Velocidades, aceleraciones y potencia específica, relevantes para estimar emisiones.",
+  "Flota y emisiones": "Qué vehículos pasan (tipo, combustible, año, norma) y cuánto aporta cada grupo a las emisiones.",
+  "Validación": "Cómo se verificó el conteo: doble juego de líneas, comparación de detectores y revisión humana.",
+};
+const DL = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>`;
+function img(a) { return `img/${a}.${/^(actores_contados|marcas_modelos|verificacion_motos_solo_B|revisiones_humanas|objetos_comparacion_detectores|doble_validacion_por_actor|conteos_manuales)\.csv$/.test(a) ? "jpg" : "png"}`; }
+fetch("/datos/manifest.json", { cache: "no-store" }).then(r => r.json()).then(m => {
+  const P = Object.fromEntries(m.pasos.map(p => [p.id, p]));
+  const A = m.tablas.find(t => t.archivo === "actores_contados.csv");
+  $("stats").innerHTML = [[m.tablas.length, "archivos CSV"], [nf(A ? A.filas : 0), "actores contados"], ["2 h 20 min", "de video analizado"], ["10 s", "resolución más fina"]]
+    .map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join("");
+  $("zip").lastChild.textContent = `Todos los CSV (.zip, ${tam(m.zip.bytes)})`;
+  $("steps").innerHTML = m.pasos.map(p => `<li id="${p.id}"><span class="n">${p.id}</span><b>${esc(p.titulo)}</b><p>${esc(p.texto)}</p></li>`).join("");
+  const grupos = [...new Set(m.tablas.map(t => t.grupo))];
+  $("side").innerHTML = `<p class="t">Contenido</p><a href="#proceso">Cómo se generaron</a>` +
+    grupos.map(g => `<a href="#${slug(g)}">${esc(g)} <small>${m.tablas.filter(t => t.grupo === g).length}</small></a>`).join("") +
+    `<a href="#videos">Videos <small>${m.videos.length}</small></a><a class="back" href="/">← Volver al hub</a>`;
+  $("groups").innerHTML = grupos.map(g => `<section class="grp" id="${slug(g)}"><h2>${esc(g)}</h2><p class="gd">${esc(GDESC[g] || "")}</p>` +
+    m.tablas.filter(t => t.grupo === g).map(t => {
+      const cols = t.columnas.map(c => [c, (t.dic.find(d => d.columna === c) || {}).descripcion || ""]);
+      const id = "f-" + slug(t.archivo);
+      return `<article class="file" id="${id}">
+        <a class="ph" href="${img(t.archivo)}" data-zoom><img src="${img(t.archivo)}" alt="Vista de ${esc(t.titulo)}" loading="lazy"></a>
+        <div>
+          <h3>${esc(t.titulo)}</h3>
+          <div class="chipline"><span class="fn">${esc(t.archivo)}</span><span>${nf(t.filas)} filas · ${t.columnas.length} columnas · ${tam(t.bytes)}</span></div>
+          <p class="que">${esc(t.que_es)}</p>
+          <div class="row"><div class="k">De dónde sale</div><div class="v chips">${(t.origen || []).map((p, i) => `${i ? "<i>→</i>" : ""}<a href="#${p}" title="${esc(P[p]?.texto)}">${p} · ${esc(P[p]?.titulo)}</a>`).join("")}</div></div>
+          <div class="row"><div class="k">Cómo se calcula</div><div class="v">${esc(t.calculo)}</div></div>
+          ${t.advertencias ? `<div class="warn"><span aria-hidden="true">⚠</span><span>${esc(t.advertencias).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>')}</span></div>` : ""}
+          <div class="acts"><a class="btn" href="/datos/${encodeURIComponent(t.archivo)}" download>${DL}Descargar CSV</a>
+            <button class="btn sec" type="button" data-cols="${id}" aria-expanded="false">Ver columnas (${cols.length})</button></div>
+          <div class="cols" id="${id}-cols"><table>${cols.map(([c, d]) => `<tr><td>${esc(c)}</td><td>${esc(d)}</td></tr>`).join("")}</table></div>
+        </div></article>`; }).join("") + `</section>`).join("");
+  $("vids").innerHTML = m.videos.map(v => `<article class="vid"><img src="img/video_${v.ruta.slice(1).replace(/\//g, "_")}.jpg" alt="" loading="lazy">
+    <div><b>${esc(v.titulo)}</b><span>${esc(v.descripcion)} · ${tam(v.bytes)}</span><a class="btn sec" href="${v.ruta}" download>${DL}Descargar video</a></div></article>`).join("");
+  document.querySelectorAll("[data-cols]").forEach(b => b.onclick = () => { const c = $(b.dataset.cols + "-cols"), o = c.classList.toggle("open");
+    b.setAttribute("aria-expanded", o); b.textContent = o ? "Ocultar columnas" : `Ver columnas (${c.querySelectorAll("tr").length})`; });
+  document.querySelectorAll("[data-zoom]").forEach(a => a.onclick = e => { e.preventDefault(); $("zoom-img").src = a.href; $("zoom").showModal(); });
+  $("zoom").onclick = () => $("zoom").close();
+  // índice activo según el scroll
+  const secs = [...document.querySelectorAll("section.grp")], links = [...$("side").querySelectorAll("a[href^='#']")];
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(l => l.classList.toggle("on", l.getAttribute("href") === "#" + e.target.id)); }), { rootMargin: "-20% 0px -70% 0px" });
+  secs.forEach(s => io.observe(s));
+  if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+});
+</script>
+</body>
+</html>

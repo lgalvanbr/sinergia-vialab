@@ -1,0 +1,12 @@
+runs/
+models/
+config/
+datos_externos/
+*.pt
+*.mp4
+*.parquet
+*.jpg
+*.png
+.venv*/
+__pycache__/
+*.log

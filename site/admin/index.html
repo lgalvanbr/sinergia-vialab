@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>if (!location.pathname.endsWith("/") && !location.pathname.endsWith(".html")) location.replace(location.pathname + "/" + location.search + location.hash);</script>
+<title>Tablero de Evaluación</title>
+<meta name="robots" content="noindex">
+<style>
+:root { color-scheme: light; --bg: #f5f5f2; --surface: #ffffff; --surface-2: #f0efea; --border: #e3e2dc; --text: #121211;
+  --text-2: #4c4b47; --muted: #86857f; --accent: #2a78d6; --accent-ink: #1c5cab; --accent-2: #e7effa; --ok: #008300; --ok-bg: #e3f3e3;
+  --bad: #c43535; --warn: #855700; --warn-bg: #fbf2df; --e1: #2a78d6; --e2: #0f8f8f; --e3: #eb6834; --e4: #6250d6; --e5: #c2477a; --e6: #7a7a72; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; --bg: #0f0f0e; --surface: #191918;
+  --surface-2: #222220; --border: #2d2d2a; --text: #f1f0ec; --text-2: #c4c3b9; --muted: #8e8d86; --accent: #3987e5; --accent-ink: #86b6ef;
+  --accent-2: #17263a; --ok: #3aa83a; --ok-bg: #16301a; --bad: #e66767; --warn: #e3b866; --warn-bg: #2b2415;
+  --e1: #3987e5; --e2: #1aa5a5; --e3: #d95926; --e4: #9085e9; --e5: #d55181; --e6: #8d8c86; } }
+:root[data-theme="dark"] { color-scheme: dark; --bg: #0f0f0e; --surface: #191918; --surface-2: #222220; --border: #2d2d2a;
+  --text: #f1f0ec; --text-2: #c4c3b9; --muted: #8e8d86; --accent: #3987e5; --accent-ink: #86b6ef; --accent-2: #17263a;
+  --ok: #3aa83a; --ok-bg: #16301a; --bad: #e66767; --warn: #e3b866; --warn-bg: #2b2415; --e1: #3987e5; --e2: #1aa5a5; --e3: #d95926; --e4: #9085e9; --e5: #d55181; --e6: #8d8c86; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1280px; margin: 0 auto; padding: 22px 20px 60px; }
+h1 { font-size: 24px; margin: 0; letter-spacing: -0.015em; }
+h2 { font-size: 18px; margin: 34px 0 4px; letter-spacing: -0.01em; }
+h3 { font-size: 15px; margin: 22px 0 6px; }
+p.d { margin: 0 0 12px; color: var(--text-2); max-width: 860px; font-size: 13.5px; }
+.top { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+.top .sub { color: var(--muted); font-size: 13px; }
+.top .acc { margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; }
+button, select, input { font: inherit; }
+.btn { padding: 7px 12px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; font-size: 13.5px; }
+.btn:hover { border-color: var(--accent); color: var(--accent-ink); }
+.btn.pri { background: var(--accent); border-color: var(--accent); color: #fff; }
+.ctrl { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; margin: 10px 0 12px; font-size: 13.5px; }
+.ctrl label { color: var(--text-2); display: inline-flex; gap: 6px; align-items: center; }
+.ctrl select, .ctrl input[type=number] { padding: 4px 6px; border-radius: 7px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+.ctrl input[type=number] { width: 64px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; margin-top: 14px; }
+.tile { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+.tile .k { font-size: 12.5px; color: var(--text-2); display: flex; align-items: center; gap: 7px; }
+.tile .v { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.tile .s { font-size: 12.5px; color: var(--muted); }
+.bar { height: 6px; background: var(--surface-2); border-radius: 3px; overflow: hidden; margin: 6px 0 4px; }
+.bar i { display: block; height: 100%; background: var(--ok); border-radius: 3px; }
+.sw { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+th, td { padding: 5px 8px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+th { color: var(--text-2); font-weight: 600; font-size: 12.5px; position: sticky; top: 0; background: var(--surface); }
+th:first-child, td:first-child { text-align: left; }
+td.l, th.l { text-align: left; }
+tr.tot td { font-weight: 700; border-top: 2px solid var(--border); }
+.muted { color: var(--muted); }
+.pos { color: var(--warn); } .neg { color: var(--accent-ink); }
+/* matriz */
+.mx td, .mx th { text-align: center; padding: 3px 2px; }
+.mx th.l, .mx td.l { text-align: left; padding-right: 10px; }
+.mx th.seg { font-size: 11px; font-weight: 500; writing-mode: vertical-rl; transform: rotate(180deg); height: 46px; }
+.c { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 24px; border-radius: 6px; font-size: 11.5px; font-weight: 600; }
+.c.na { color: var(--muted); }
+.c.no { border: 1.5px dashed var(--border); color: var(--muted); }
+.c.cur { background: var(--accent-2); color: var(--accent-ink); }
+.c.fin { background: var(--ok-bg); color: var(--ok); }
+.c.extra { outline: 1.5px dotted var(--muted); }
+.leg { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--text-2); margin-top: 8px; align-items: center; }
+.leg .c { width: 26px; height: 18px; }
+/* línea de tiempo */
+.lanes svg { display: block; width: 100%; height: auto; }
+.lanes text { fill: var(--text-2); font-size: 11px; }
+.lanes .grid { stroke: var(--border); }
+.feed { list-style: none; margin: 0; padding: 0; max-height: 300px; overflow: auto; font-size: 13px; }
+.feed li { display: flex; gap: 10px; padding: 4px 0; border-bottom: 1px solid var(--border); font-variant-numeric: tabular-nums; align-items: center; }
+.feed li .t { color: var(--muted); min-width: 132px; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 12px; }
+.tip { position: fixed; pointer-events: none; background: var(--text); color: var(--bg); font-size: 12px; padding: 5px 8px; border-radius: 6px; z-index: 9; display: none; max-width: 300px; }
+.err { background: var(--warn-bg); color: var(--warn); border-radius: 10px; padding: 10px 14px; margin: 12px 0; }
+.nota { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+@media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } .top .acc { margin-left: 0; } }
+</style>
+<script src="/nav.js?v=20261216d" defer></script>
+</head>
+<body>
+<main>
+<div class="top">
+  <div><h1>Tablero de evaluación humana</h1><div class="sub" id="sub">Cargando…</div></div>
+  <div class="acc">
+    <label class="sub"><input type="checkbox" id="auto" checked> actualizar cada 30 s</label>
+    <button class="btn" id="recargar">Actualizar ahora</button>
+    <button class="btn pri" id="csv-met">CSV métricas por tramo</button>
+    <button class="btn" id="csv-ac">CSV acuerdo</button>
+    <button class="btn" id="csv-log">CSV registro</button>
+  </div>
+</div>
+<div id="error"></div>
+
+<h2>Avance</h2>
+<p class="d">Avance sobre los segmentos asignados a cada evaluador (sin contar la práctica <b>07:40</b>). El ritmo es vehículos registrados por minuto de trabajo activo (se suman los intervalos entre guardados de 5 min o menos).</p>
+<div class="tiles" id="tiles"></div>
+
+<h3>Evaluadores × segmentos</h3>
+<div class="card"><table class="mx" id="matriz"></table>
+  <div class="leg"><span><span class="c no">·</span> asignado, sin empezar</span><span><span class="c cur">37</span> en curso (vehículos)</span>
+    <span><span class="c fin">✓</span> terminado</span><span><span class="c na">–</span> no asignado</span><span><span class="c cur extra">12</span> contado sin estar asignado</span><span>P = práctica, ★ = segmento con 3 evaluadores</span></div></div>
+
+<div class="grid2">
+  <div><h3>Actividad (cada punto es un guardado)</h3><div class="card lanes" id="lanes"></div></div>
+  <div><h3>Actividad reciente</h3><div class="card"><ul class="feed" id="feed"></ul></div></div>
+</div>
+
+<h2>Medición por tramo</h2>
+<p class="d">Cada tramo es un segmento de 5 min. El conteo humano es la media de los evaluadores incluidos; el modelo es el <b>juego A</b> o el <b>combinado A+B</b> (A + B nuevas + B sin verificar). Error = modelo − humano; error % = error / humano. Las cuentas se recalculan solas cuando llegan conteos nuevos.</p>
+<div class="ctrl">
+  <label>Tipo <select id="tipo"></select></label>
+  <label><input type="checkbox" id="solofin" checked> solo segmentos terminados</label>
+  <label>Emparejar contra <select id="mref"><option value="AB">combinado A+B</option><option value="A">juego A</option></select></label>
+  <label>Tolerancia ± <input type="number" id="tol" value="2" min="0.5" max="10" step="0.5"> s</label>
+  <label><input type="checkbox" id="anytipo"> emparejar sin importar el tipo</label>
+</div>
+<h3>Resumen por tipo (todos los tramos incluidos)</h3>
+<div class="card"><table id="resumen"></table><div class="nota" id="nota-res"></div></div>
+<h3>Humano vs modelo por tramo</h3>
+<div class="card"><table id="tramos"></table></div>
+
+<h3>Acuerdo entre evaluadores</h3>
+<p class="d">Para tramos con 2 o más evaluadores incluidos. Unidad de análisis: celdas minuto × tipo (5 minutos × 6 tipos = 30 celdas por tramo). r = correlación de Pearson; dif. media = media de (primero − segundo); ICC(2,1) = acuerdo absoluto, dos vías, efectos aleatorios, un evaluador (Shrout y Fleiss). Fila "global" por pareja: todas las celdas de los tramos que ambos contaron.</p>
+<div class="card"><table id="acuerdo"></table></div>
+
+<h3>Emparejamiento evento a evento</h3>
+<p class="d">Cada clic humano se empareja con a lo sumo un cruce del modelo del mismo tipo dentro de la tolerancia (emparejamiento voraz por menor diferencia de tiempo). Precisión = clics emparejados / clics humanos (cuántos clics tienen respaldo en el modelo); exhaustividad = emparejados / cruces del modelo; F1 = media armónica. Con el humano como referencia, "precisión" se lee como la exhaustividad del modelo y viceversa. El desfase mediano (modelo − clic) indica si hay un retraso sistemático entre la línea roja del video y la línea del modelo.</p>
+<div class="card"><table id="match"></table></div>
+</main>
+<div class="tip" id="tip"></div>
+
+<script>
+const TIPOS = ["carro", "moto", "bus", "camion", "bicicleta", "patineta"];
+const NOMBRE = { carro: "Carro + camioneta", moto: "Moto", bus: "Bus", camion: "Camión", bicicleta: "Bicicleta", patineta: "Patineta", otro: "Otro", total: "Total (6 tipos)" };
+const HUM2TIPO = { "Carro": "carro", "Camioneta": "carro", "Moto": "moto", "Bus": "bus", "Camión": "camion", "Bicicleta": "bicicleta", "Patineta": "patineta", "Otro": "otro" };
+const SEGS = Array.from({ length: 28 }, (_, i) => { const m = 7 * 60 + 40 + 5 * i; return `seg_${String(Math.floor(m / 60)).padStart(2, "0")}${String(m % 60).padStart(2, "0")}`; });
+const hhmm = s => `${s.slice(4, 6)}:${s.slice(6)}`;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const fmt = (x, d = 1) => x == null || !isFinite(x) ? "–" : x.toLocaleString("es-CO", { maximumFractionDigits: d, minimumFractionDigits: d });
+const fmt0 = x => x == null || !isFinite(x) ? "–" : Math.round(x).toLocaleString("es-CO");
+const sgn = (x, d = 1) => x == null || !isFinite(x) ? "–" : (x > 0 ? "+" : "") + fmt(x, d);
+const cls = x => x > 0 ? "pos" : x < 0 ? "neg" : "";
+let MOD = null, ASIG = null, CONTEOS = [], LOG = [];
+let EVS = [];  // evaluadores (asignados + los que aparezcan)
+const colorEv = e => `var(--e${Math.min(EVS.indexOf(e), 5) + 1})`;
+
+async function getJSON(u) { const r = await fetch(u, { cache: "no-store" }); if (!r.ok) throw new Error(`${u}: ${r.status}`); return r.json(); }
+async function cargar(todo = false) {
+  try {
+    if (todo || !MOD) [MOD, ASIG] = await Promise.all([getJSON("../evaluacion/modelo_eventos.json"), getJSON("../evaluacion/asignaciones.json").catch(() => null)]);
+    [CONTEOS, LOG] = await Promise.all([getJSON("api/conteos"), getJSON("api/log")]);
+    CONTEOS.forEach(c => { c.n_repetidos = c.eventos.filter(e => e.dup).length; c.eventos = c.eventos.filter(e => !e.dup); });  // clics repetidos: no suman
+    $("error").innerHTML = "";
+  } catch (e) { $("error").innerHTML = `<div class="err">No se pudieron leer los datos: ${esc(e.message)}</div>`; return; }
+  const set = new Set(ASIG ? Object.keys(ASIG.evaluadores) : []);
+  CONTEOS.forEach(c => set.add(c.evaluador)); LOG.forEach(l => set.add(l.evaluador));
+  const asig = ASIG ? Object.keys(ASIG.evaluadores) : [];  // primero los asignados, en su orden
+  EVS = [...asig, ...[...set].filter(e => !asig.includes(e)).sort()];
+  $("sub").textContent = `${CONTEOS.length} conteos guardados · ${LOG.length} guardados en el registro · actualizado ${new Date().toLocaleTimeString("es-CO")}`;
+  pintarTodo();
+}
+function pintarTodo() { avance(); medicion(); }
+
+// ------------------------------------------------------------------ avance
+const asignados = e => (ASIG?.evaluadores?.[e] || []).filter(s => s !== ASIG.practica);
+const conteo = (e, s) => CONTEOS.find(c => c.evaluador === e && c.segmento === s);
+const nVeh = c => c.eventos.filter(x => x.grupo !== "Parada").length;
+function ritmo(e) {
+  const L = LOG.filter(l => l.evaluador === e).sort((a, b) => a.ts.localeCompare(b.ts));
+  let act = 0, ev = 0;
+  for (let i = 0; i < L.length; i++) { if (L[i].delta > 0) ev += L[i].delta;
+    if (i) { const g = (new Date(L[i].ts) - new Date(L[i - 1].ts)) / 60000; if (g <= 5) act += g; } }
+  return { min: act, ev, r: act > 0.5 ? ev / act : null, ult: L.length ? L[L.length - 1].ts : null };
+}
+function avance() {
+  let totA = 0, totF = 0, html = "";
+  const filas = EVS.map(e => { const a = asignados(e), f = a.filter(s => conteo(e, s)?.terminado).length; totA += a.length; totF += f;
+    return { e, a: a.length, f, r: ritmo(e), n: CONTEOS.filter(c => c.evaluador === e && c.segmento !== ASIG?.practica).reduce((s, c) => s + nVeh(c), 0),
+      prac: conteo(e, ASIG?.practica) }; });
+  html += `<div class="tile"><div class="k">Avance global</div><div class="v">${totA ? fmt0(100 * totF / totA) : 0} %</div>
+    <div class="bar"><i style="width:${totA ? 100 * totF / totA : 0}%"></i></div><div class="s">${totF} de ${totA} conteos asignados terminados</div></div>`;
+  filas.forEach(x => { const p = x.a ? 100 * x.f / x.a : null;
+    html += `<div class="tile"><div class="k"><span class="sw" style="background:${colorEv(x.e)}"></span>${esc(x.e)}</div>
+    <div class="v">${p == null ? "–" : fmt0(p) + " %"}</div><div class="bar"><i style="width:${p || 0}%"></i></div>
+    <div class="s">${x.a ? `${x.f}/${x.a} terminados` : "sin asignación"} · práctica ${x.prac?.terminado ? "✓" : x.prac ? "en curso" : "pendiente"}<br>
+    ${fmt0(x.n)} vehículos · ritmo ${x.r.r == null ? "–" : fmt(x.r.r) + " veh/min"} (${fmt0(x.r.min)} min activos)<br>
+    última actividad: ${x.r.ult ? x.r.ult.replace("T", " ") : "nunca"}</div></div>`; });
+  $("tiles").innerHTML = html;
+  // matriz
+  const trip = new Set(ASIG?.triples || []);
+  let m = `<thead><tr><th class="l">Evaluador</th>${SEGS.map(s => `<th class="seg" title="${hhmm(s)}">${hhmm(s)}${s === ASIG?.practica ? " P" : trip.has(s) ? " ★" : ""}</th>`).join("")}<th>Hechos</th></tr></thead><tbody>`;
+  filas.forEach(x => { m += `<tr><td class="l"><span class="sw" style="display:inline-block;background:${colorEv(x.e)};margin-right:6px"></span>${esc(x.e)}</td>`;
+    SEGS.forEach(s => { const c = conteo(x.e, s), asg = (ASIG?.evaluadores?.[x.e] || []).includes(s);
+      const t = `${x.e} · ${hhmm(s)}${s === ASIG?.practica ? " (práctica)" : ""}: `;
+      if (c) m += `<td><span class="c ${c.terminado ? "fin" : "cur"}${asg ? "" : " extra"}" title="${esc(t)}${nVeh(c)} vehículos, ${c.terminado ? "terminado" : "en curso"}, ${c.actualizado}">${c.terminado ? "✓" : nVeh(c)}</span></td>`;
+      else m += asg ? `<td><span class="c no" title="${esc(t)}sin empezar">·</span></td>` : `<td><span class="c na">–</span></td>`; });
+    m += `<td>${x.f}/${x.a}</td></tr>`; });
+  $("matriz").innerHTML = m + "</tbody>";
+  lanes(); feed();
+}
+function lanes() {
+  const L = LOG.filter(l => EVS.includes(l.evaluador));
+  if (!L.length) { $("lanes").innerHTML = '<p class="muted">Todavía no hay guardados.</p>'; return; }
+  const ts = L.map(l => +new Date(l.ts)), t0 = Math.min(...ts), t1 = Math.max(...ts, t0 + 60000);
+  const W = 720, lh = 28, H = EVS.length * lh + 26, x0 = 110, x = t => x0 + (W - x0 - 10) * (t - t0) / (t1 - t0);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Guardados por evaluador en el tiempo">`;
+  const unDia = new Date(t0).toDateString() === new Date(t1).toDateString();
+  if (unDia) s += `<text x="${W}" y="10" text-anchor="end">${new Date(t0).toLocaleDateString("es-CO", { day: "numeric", month: "long" })}</text>`;
+  const nt = 5; for (let i = 0; i <= nt; i++) { const t = t0 + (t1 - t0) * i / nt, d = new Date(t);
+    s += `<line class="grid" x1="${x(t)}" x2="${x(t)}" y1="0" y2="${H - 20}"/><text x="${x(t)}" y="${H - 6}" text-anchor="${i === 0 ? "start" : i === nt ? "end" : "middle"}">${unDia ? "" : d.toLocaleDateString("es-CO", { day: "numeric", month: "short" }) + " "}${d.toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" })}</text>`; }
+  EVS.forEach((e, i) => { const y = i * lh + lh / 2;
+    s += `<text x="0" y="${y + 4}">${esc(e)}</text>`;
+    L.filter(l => l.evaluador === e).forEach(l => s += `<circle cx="${x(+new Date(l.ts))}" cy="${y}" r="${l.accion === "termina" ? 6 : 4}" fill="${colorEv(e)}" stroke="var(--surface)" stroke-width="2" data-tip="${esc(`${e} · ${l.ts.replace("T", " ")} · ${hhmm(l.segmento)} · ${l.accion} (${sgn(l.delta, 0)}) · ${l.n_eventos} veh.`)}"/>`); });
+  $("lanes").innerHTML = s + "</svg>";
+}
+function feed() {
+  const acc = { inicio: "empezó", agrega: "agregó", quita: "quitó", termina: "terminó", reabre: "reabrió", guarda: "guardó" };
+  $("feed").innerHTML = LOG.slice(-60).reverse().map(l => `<li><span class="t">${l.ts.replace("T", " ")}</span><span class="sw" style="background:${colorEv(l.evaluador)}"></span>
+    <span>${esc(l.evaluador)} ${acc[l.accion] || l.accion} <b>${hhmm(l.segmento)}</b>${l.delta ? ` (${sgn(l.delta, 0)})` : ""} · ${l.n_eventos} veh.${l.terminado ? " ✓" : ""}</span></li>`).join("") || '<li class="muted">Sin actividad.</li>';
+}
+
+// ------------------------------------------------------------------ medición
+function incluidos(s) { const solo = $("solofin").checked; return CONTEOS.filter(c => c.segmento === s && (!solo || c.terminado)); }
+function humTipos(c) { const o = Object.fromEntries([...TIPOS, "otro"].map(t => [t, 0]));
+  c.eventos.forEach(e => { const t = HUM2TIPO[e.grupo]; if (t) o[t]++; }); o.total = TIPOS.reduce((a, t) => a + o[t], 0); return o; }
+function modTipos(s, ref) { const o = Object.fromEntries([...TIPOS, "otro"].map(t => [t, 0]));
+  modEventos(s, ref).forEach(e => o[e[1]] = (o[e[1]] || 0) + 1); o.total = TIPOS.reduce((a, t) => a + o[t], 0); return o; }
+function modEventos(s, ref) { const L = MOD?.segmentos?.[s] || [];
+  return L.filter(e => e[2] === "A" || (ref === "AB" && MOD.combinado.includes(e[3]))); }
+function emparejar(H, M, tol, anyTipo) {
+  // H: [{t, tipo}], M: [{t, tipo}] -> pares voraces por menor |dt|
+  const cand = [];
+  H.forEach((h, i) => M.forEach((m, j) => { const d = m.t - h.t; if (Math.abs(d) <= tol && (anyTipo || h.tipo === m.tipo)) cand.push([Math.abs(d), i, j, d]); }));
+  cand.sort((a, b) => a[0] - b[0]);
+  const uh = new Set(), um = new Set(), ds = [];
+  cand.forEach(([, i, j, d]) => { if (!uh.has(i) && !um.has(j)) { uh.add(i); um.add(j); ds.push(d); } });
+  return { tp: uh.size, ds };
+}
+const mediana = a => { if (!a.length) return null; const b = [...a].sort((x, y) => x - y), k = b.length >> 1; return b.length % 2 ? b[k] : (b[k - 1] + b[k]) / 2; };
+function pearson(a, b) { const n = a.length; if (n < 3) return null; const ma = a.reduce((s, x) => s + x, 0) / n, mb = b.reduce((s, x) => s + x, 0) / n;
+  let sab = 0, saa = 0, sbb = 0; for (let i = 0; i < n; i++) { sab += (a[i] - ma) * (b[i] - mb); saa += (a[i] - ma) ** 2; sbb += (b[i] - mb) ** 2; }
+  return saa && sbb ? sab / Math.sqrt(saa * sbb) : null; }
+function icc21(Y) { // Y: n sujetos × k evaluadores
+  const n = Y.length, k = Y[0]?.length || 0; if (n < 3 || k < 2) return null;
+  const g = Y.flat().reduce((s, x) => s + x, 0) / (n * k);
+  const rm = Y.map(r => r.reduce((s, x) => s + x, 0) / k), cm = Array.from({ length: k }, (_, j) => Y.reduce((s, r) => s + r[j], 0) / n);
+  const ssr = k * rm.reduce((s, m) => s + (m - g) ** 2, 0), ssc = n * cm.reduce((s, m) => s + (m - g) ** 2, 0);
+  const sst = Y.flat().reduce((s, x) => s + (x - g) ** 2, 0), sse = sst - ssr - ssc;
+  const msr = ssr / (n - 1), msc = ssc / (k - 1), mse = sse / ((n - 1) * (k - 1));
+  const den = msr + (k - 1) * mse + k * (msc - mse) / n; return den > 0 ? (msr - mse) / den : null;
+}
+function celdas(c) { // minuto × tipo -> vector de 30
+  const v = Array(5 * TIPOS.length).fill(0);
+  c.eventos.forEach(e => { const t = TIPOS.indexOf(HUM2TIPO[e.grupo]); if (t < 0) return; const m = Math.min(4, Math.max(0, Math.floor(e.t / 60))); v[m * TIPOS.length + t]++; });
+  return v;
+}
+
+let MET = [], ACU = [];
+function medicion() {
+  if (!MOD) return;
+  const tipo = $("tipo").value || "total", ref = $("mref").value, tol = +$("tol").value || 2, any = $("anytipo").checked;
+  const segs = SEGS.filter(s => s !== ASIG?.practica);
+  MET = []; ACU = [];
+  // por tramo
+  const filasT = [], agg = {};
+  [...TIPOS, "total"].forEach(t => agg[t] = { h: 0, a: 0, ab: 0, n: 0 });
+  segs.forEach(s => {
+    const inc = incluidos(s), mA = modTipos(s, "A"), mAB = modTipos(s, "AB");
+    const hs = inc.map(humTipos);
+    const media = t => hs.length ? hs.reduce((a, h) => a + h[t], 0) / hs.length : null;
+    if (hs.length) [...TIPOS, "total"].forEach(t => { agg[t].h += media(t); agg[t].a += mA[t]; agg[t].ab += mAB[t]; agg[t].n++; });
+    filasT.push({ s, inc, h: media(tipo), a: mA[tipo], ab: mAB[tipo], hs });
+    inc.forEach((c, i) => [...TIPOS, "otro", "total"].forEach(t => MET.push({ segmento: s, hora: hhmm(s), evaluador: c.evaluador, terminado: c.terminado, tipo: t,
+      humano: hs[i][t], modelo_A: mA[t], modelo_AB: mAB[t], error_A: mA[t] - hs[i][t], error_AB: mAB[t] - hs[i][t],
+      error_pct_A: hs[i][t] ? 100 * (mA[t] - hs[i][t]) / hs[i][t] : "", error_pct_AB: hs[i][t] ? 100 * (mAB[t] - hs[i][t]) / hs[i][t] : "" })));
+  });
+  // resumen
+  const pct = (m, h) => h ? 100 * (m - h) / h : null;
+  let r = `<thead><tr><th>Tipo</th><th>Humano (media)</th><th>Modelo A</th><th>Error A</th><th>Error A %</th><th>A+B</th><th>Error A+B</th><th>Error A+B %</th><th>Error abs. medio por tramo A / A+B</th></tr></thead><tbody>`;
+  const mae = (t, k) => { const v = filasT.filter(f => f.hs.length).map(f => Math.abs((k === "a" ? modTipos(f.s, "A") : modTipos(f.s, "AB"))[t] - f.hs.reduce((a, h) => a + h[t], 0) / f.hs.length)); return v.length ? v.reduce((a, x) => a + x, 0) / v.length : null; };
+  [...TIPOS, "total"].forEach(t => { const g = agg[t];
+    r += `<tr class="${t === "total" ? "tot" : ""}"><td>${NOMBRE[t]}</td><td>${g.n ? fmt(g.h) : "–"}</td><td>${g.n ? fmt0(g.a) : "–"}</td><td class="${cls(g.a - g.h)}">${g.n ? sgn(g.a - g.h) : "–"}</td><td class="${cls(g.a - g.h)}">${g.n ? sgn(pct(g.a, g.h)) + " %" : "–"}</td>
+      <td>${g.n ? fmt0(g.ab) : "–"}</td><td class="${cls(g.ab - g.h)}">${g.n ? sgn(g.ab - g.h) : "–"}</td><td class="${cls(g.ab - g.h)}">${g.n ? sgn(pct(g.ab, g.h)) + " %" : "–"}</td><td>${fmt(mae(t, "a"))} / ${fmt(mae(t, "ab"))}</td></tr>`; });
+  $("resumen").innerHTML = r + "</tbody>";
+  $("nota-res").textContent = `${agg.total.n} de ${segs.length} tramos con al menos un conteo ${$("solofin").checked ? "terminado" : "(terminado o en curso)"}. El modelo se suma solo en esos tramos. Práctica (${ASIG?.practica ? hhmm(ASIG.practica) : "–"}) excluida.`;
+  // tabla por tramo
+  let t = `<thead><tr><th>Tramo</th><th class="l">Evaluadores</th><th>Humano</th><th>Modelo A</th><th>Error A</th><th>Error A %</th><th>A+B</th><th>Error A+B</th><th>Error A+B %</th></tr></thead><tbody>`;
+  filasT.forEach(f => { const has = f.h != null;
+    t += `<tr><td>${hhmm(f.s)}${(ASIG?.triples || []).includes(f.s) ? " ★" : ""}</td><td class="l">${f.inc.length ? f.inc.map(c => `${esc(c.evaluador)} ${f.hs[f.inc.indexOf(c)][tipo]}${c.terminado ? "" : " (en curso)"}`).join(" · ") : '<span class="muted">sin conteos</span>'}</td>
+      <td>${has ? fmt(f.h) : "–"}</td><td>${fmt0(f.a)}</td><td class="${has ? cls(f.a - f.h) : ""}">${has ? sgn(f.a - f.h) : "–"}</td><td class="${has ? cls(f.a - f.h) : ""}">${has && f.h ? sgn(pct(f.a, f.h)) + " %" : "–"}</td>
+      <td>${fmt0(f.ab)}</td><td class="${has ? cls(f.ab - f.h) : ""}">${has ? sgn(f.ab - f.h) : "–"}</td><td class="${has ? cls(f.ab - f.h) : ""}">${has && f.h ? sgn(pct(f.ab, f.h)) + " %" : "–"}</td></tr>`; });
+  $("tramos").innerHTML = t + "</tbody>";
+  // acuerdo
+  let a = `<thead><tr><th>Tramo</th><th class="l">Pareja / grupo</th><th>Celdas</th><th>Total 1</th><th>Total 2</th><th>r</th><th>Dif. media</th><th>ICC(2,1)</th></tr></thead><tbody>`;
+  const pool = {};
+  segs.forEach(s => { const inc = incluidos(s); if (inc.length < 2) return;
+    const V = inc.map(celdas);
+    for (let i = 0; i < inc.length; i++) for (let j = i + 1; j < inc.length; j++) {
+      const x = V[i], y = V[j], key = [inc[i].evaluador, inc[j].evaluador].join(" vs ");
+      (pool[key] ||= { x: [], y: [] }); pool[key].x.push(...x); pool[key].y.push(...y);
+      const row = { tramo: hhmm(s), pareja: key, celdas: x.length, total_1: x.reduce((p, q) => p + q, 0), total_2: y.reduce((p, q) => p + q, 0),
+        r: pearson(x, y), dif_media: x.reduce((p, q, k) => p + q - y[k], 0) / x.length, icc21: icc21(x.map((q, k) => [q, y[k]])) };
+      ACU.push(row); a += filaAc(row);
+    }
+    if (inc.length > 2) { const row = { tramo: hhmm(s), pareja: inc.map(c => c.evaluador).join(" + "), celdas: V[0].length, total_1: null, total_2: null, r: null, dif_media: null,
+      icc21: icc21(V[0].map((_, k) => V.map(v => v[k]))) }; ACU.push(row); a += filaAc(row); }
+  });
+  Object.entries(pool).forEach(([k, p]) => { const row = { tramo: "global", pareja: k, celdas: p.x.length, total_1: p.x.reduce((a, b) => a + b, 0), total_2: p.y.reduce((a, b) => a + b, 0),
+    r: pearson(p.x, p.y), dif_media: p.x.reduce((a, q, i) => a + q - p.y[i], 0) / p.x.length, icc21: icc21(p.x.map((q, i) => [q, p.y[i]])) }; ACU.push(row); a += filaAc(row, true); });
+  $("acuerdo").innerHTML = ACU.length ? a + "</tbody>" : '<tr><td class="muted">Aún no hay tramos con dos evaluadores incluidos.</td></tr>';
+  // emparejamiento
+  let mt = `<thead><tr><th>Tramo</th><th class="l">Evaluador</th><th>Clics</th><th>Cruces modelo</th><th>Emparejados</th><th>Precisión</th><th>Exhaustividad</th><th>F1</th><th>Desfase mediano (s)</th></tr></thead><tbody>`;
+  const tot = {};
+  const filasM = [];
+  segs.forEach(s => incluidos(s).forEach(c => {
+    const H = c.eventos.filter(e => HUM2TIPO[e.grupo] && TIPOS.includes(HUM2TIPO[e.grupo])).map(e => ({ t: +e.t, tipo: HUM2TIPO[e.grupo] }));
+    const M = modEventos(s, ref).filter(e => TIPOS.includes(e[1])).map(e => ({ t: e[0], tipo: e[1] }));
+    const { tp, ds } = emparejar(H, M, tol, any);
+    const o = (tot[c.evaluador] ||= { h: 0, m: 0, tp: 0, ds: [] }); o.h += H.length; o.m += M.length; o.tp += tp; o.ds.push(...ds);
+    filasM.push({ s, e: c.evaluador, h: H.length, m: M.length, tp, ds });
+  }));
+  const fila = (s, e, h, m, tp, ds, cl = "") => { const P = h ? tp / h : null, R = m ? tp / m : null, F = P != null && R != null && P + R ? 2 * P * R / (P + R) : null;
+    MET.push({ segmento: s, hora: s === "global" ? "global" : hhmm(s), evaluador: e, tipo: "emparejamiento", modelo_ref: ref, tolerancia_s: tol, sin_tipo: any,
+      clics: h, cruces_modelo: m, emparejados: tp, precision: P, exhaustividad: R, f1: F, desfase_mediano_s: mediana(ds) });
+    return `<tr class="${cl}"><td>${s === "global" ? "global" : hhmm(s)}</td><td class="l">${esc(e)}</td><td>${h}</td><td>${m}</td><td>${tp}</td><td>${fmt(P == null ? null : 100 * P)} %</td><td>${fmt(R == null ? null : 100 * R)} %</td><td>${fmt(F == null ? null : 100 * F)} %</td><td>${sgn(mediana(ds), 2)}</td></tr>`; };
+  filasM.forEach(f => mt += fila(f.s, f.e, f.h, f.m, f.tp, f.ds));
+  Object.entries(tot).forEach(([e, o]) => mt += fila("global", e, o.h, o.m, o.tp, o.ds, "tot"));
+  $("match").innerHTML = filasM.length ? mt + "</tbody>" : '<tr><td class="muted">Aún no hay conteos incluidos.</td></tr>';
+}
+function filaAc(r, tot = false) {
+  return `<tr class="${tot ? "tot" : ""}"><td>${r.tramo}</td><td class="l">${esc(r.pareja)}</td><td>${r.celdas}</td><td>${r.total_1 ?? "–"}</td><td>${r.total_2 ?? "–"}</td>
+    <td>${fmt(r.r, 3)}</td><td class="${cls(r.dif_media)}">${sgn(r.dif_media, 3)}</td><td>${fmt(r.icc21, 3)}</td></tr>`;
+}
+
+// ------------------------------------------------------------------ CSV
+function csv(nombre, filas) {
+  if (!filas.length) { alert("No hay datos para descargar todavía."); return; }
+  const cols = [...new Set(filas.flatMap(Object.keys))];
+  const q = v => v == null ? "" : typeof v === "number" ? (Number.isInteger(v) ? v : v.toFixed(4)) : /[",\n;]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v;
+  const txt = "﻿" + [cols.join(","), ...filas.map(f => cols.map(c => q(f[c])).join(","))].join("\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], { type: "text/csv;charset=utf-8" }));
+  a.download = nombre; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+const hoy = () => new Date().toISOString().slice(0, 10);
+$("csv-met").onclick = () => csv(`metricas_por_tramo_${hoy()}.csv`, MET);
+$("csv-ac").onclick = () => csv(`acuerdo_evaluadores_${hoy()}.csv`, ACU);
+$("csv-log").onclick = () => csv(`registro_evaluacion_${hoy()}.csv`, LOG);
+
+// ------------------------------------------------------------------ controles
+$("tipo").innerHTML = ["total", ...TIPOS].map(t => `<option value="${t}">${NOMBRE[t]}</option>`).join("");
+["tipo", "solofin", "mref", "tol", "anytipo"].forEach(id => $(id).onchange = medicion);
+$("recargar").onclick = () => cargar(true);
+setInterval(() => { if ($("auto").checked && !document.hidden) cargar(); }, 30000);
+const tip = $("tip");
+document.addEventListener("mousemove", e => { const t = e.target.closest?.("[data-tip]");
+  if (!t) { tip.style.display = "none"; return; } tip.textContent = t.dataset.tip; tip.style.display = "block";
+  tip.style.left = Math.min(e.clientX + 12, innerWidth - 310) + "px"; tip.style.top = e.clientY + 14 + "px"; });
+cargar(true);
+</script>
+</body>
+</html>

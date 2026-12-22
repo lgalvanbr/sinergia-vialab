@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>if (!location.pathname.endsWith("/") && !location.pathname.endsWith(".html")) location.replace(location.pathname + "/" + location.search + location.hash);</script>
+<title>Metodología del Proyecto</title>
+<meta name="description" content="Metodología, decisiones y errores corregidos del análisis de video de tráfico y emisiones (Bogotá, 8-sep-2023).">
+<script src="/nav.js?v=20261216d" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
+<style>
+:root { color-scheme: light; --bg: #f5f5f2; --surface: #ffffff; --surface-2: #f0efea; --border: #e3e2dc; --text: #121211;
+  --text-2: #4c4b47; --muted: #86857f; --accent: #2a78d6; --accent-ink: #1c5cab; --accent-2: #e7effa; --warn: #855700; --warn-bg: #fbf2df;
+  --code-bg: #f0efea; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; --bg: #0f0f0e; --surface: #191918;
+  --surface-2: #222220; --border: #2d2d2a; --text: #f1f0ec; --text-2: #c4c3b9; --muted: #8e8d86; --accent: #3987e5; --accent-ink: #86b6ef;
+  --accent-2: #17263a; --warn: #e3b866; --warn-bg: #2b2415; --code-bg: #222220; } }
+:root[data-theme="dark"] { color-scheme: dark; --bg: #0f0f0e; --surface: #191918; --surface-2: #222220; --border: #2d2d2a;
+  --text: #f1f0ec; --text-2: #c4c3b9; --muted: #8e8d86; --accent: #3987e5; --accent-ink: #86b6ef; --accent-2: #17263a; --warn: #e3b866; --warn-bg: #2b2415;
+  --code-bg: #222220; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.65 system-ui, -apple-system, "Segoe UI", sans-serif; }
+a { color: var(--accent-ink); }
+
+/* ---- cabecera */
+.hero { position: relative; color: #fff; background: #111 url("/descargas/img/hero.jpg") center / cover no-repeat; }
+.hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8,10,14,.93) 0%, rgba(8,10,14,.8) 50%, rgba(8,10,14,.35) 100%); }
+.hero .in { position: relative; max-width: 1200px; margin: 0 auto; padding: 48px 24px 36px; }
+.kicker { font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; opacity: .75; }
+.hero h1 { font-size: clamp(26px, 3.6vw, 40px); line-height: 1.1; margin: 10px 0 12px; letter-spacing: -0.025em; max-width: 720px; }
+.hero p { margin: 0; max-width: 640px; color: rgba(255,255,255,.84); font-size: 16px; }
+.ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-weight: 600; font-size: 14px; cursor: pointer;
+  background: var(--accent); color: #fff; border: 1px solid var(--accent); border-radius: 10px; padding: 9px 15px; white-space: nowrap; font-family: inherit; }
+.btn:hover { filter: brightness(1.08); }
+.btn.ghost { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.35); color: #fff; font-weight: 500; }
+
+/* ---- pestañas */
+.tabs { position: sticky; top: 0; z-index: 5; background: var(--surface); border-bottom: 1px solid var(--border); }
+.tabs .in { max-width: 1200px; margin: 0 auto; padding: 0 24px; display: flex; gap: 4px; overflow-x: auto; }
+.tabs button { font: inherit; font-size: 14.5px; background: none; border: 0; border-bottom: 3px solid transparent; color: var(--text-2);
+  padding: 12px 14px 10px; cursor: pointer; white-space: nowrap; }
+.tabs button:hover { color: var(--text); }
+.tabs button[aria-selected="true"] { color: var(--accent-ink); border-bottom-color: var(--accent); font-weight: 600; }
+
+/* ---- layout */
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px 72px; display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 40px; }
+aside { position: sticky; top: 50px; align-self: start; padding-top: 28px; max-height: calc(100vh - 50px); overflow: auto; }
+aside .t { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 8px; }
+aside nav a { display: block; text-decoration: none; color: var(--text-2); font-size: 13.5px; line-height: 1.35; padding: 5px 10px; border-radius: 8px; }
+aside nav a.h3 { padding-left: 22px; font-size: 12.5px; color: var(--muted); }
+aside nav a:hover { background: var(--surface-2); color: var(--text); }
+aside nav a.on { background: var(--accent-2); color: var(--accent-ink); font-weight: 600; }
+aside .links { margin-top: 20px; border-top: 1px solid var(--border); padding-top: 14px; }
+aside .links a { display: block; font-size: 13px; padding: 3px 10px; text-decoration: none; }
+aside .links a:hover { text-decoration: underline; }
+
+/* ---- documento */
+main { min-width: 0; padding-top: 18px; }
+.doc { max-width: 860px; }
+.doc h1 { font-size: 28px; line-height: 1.2; letter-spacing: -0.02em; margin: 18px 0 12px; }
+.doc h2 { font-size: 22px; letter-spacing: -0.015em; margin: 40px 0 10px; padding-top: 14px; border-top: 1px solid var(--border); scroll-margin-top: 60px; }
+.doc h3 { font-size: 17px; margin: 26px 0 8px; scroll-margin-top: 60px; }
+.doc p, .doc li { color: var(--text); }
+.doc ul, .doc ol { padding-left: 22px; }
+.doc li { margin: 3px 0; }
+.doc hr { border: 0; border-top: 1px solid var(--border); margin: 28px 0; }
+.doc code { font: 12.8px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--code-bg); border-radius: 5px; padding: 1px 5px; overflow-wrap: anywhere; }
+.doc pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; overflow-x: auto; }
+.doc pre code { background: none; padding: 0; font-size: 12.5px; line-height: 1.55; overflow-wrap: normal; }
+.doc blockquote { margin: 12px 0; padding: 6px 14px; border-left: 3px solid var(--accent); background: var(--surface); color: var(--text-2); }
+.tbl { overflow-x: auto; margin: 12px 0 16px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.doc table { border-collapse: collapse; width: 100%; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.doc th, .doc td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.doc th { background: var(--surface-2); font-weight: 600; color: var(--text); white-space: nowrap; }
+.doc tr:last-child td { border-bottom: 0; }
+mark.pend { background: var(--warn-bg); color: var(--warn); border-radius: 5px; padding: 0 5px; font-weight: 600; font-size: .92em; }
+.note { background: var(--warn-bg); color: var(--warn); border-radius: 10px; padding: 10px 14px; font-size: 14px; margin: 16px 0 0; }
+.loading { color: var(--muted); padding: 40px 0; }
+footer { margin-top: 48px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--border); padding-top: 14px; max-width: 860px; }
+
+@media (max-width: 860px) {
+  .wrap { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0 16px 56px; }
+  .hero .in, .tabs .in { padding-left: 16px; padding-right: 16px; }
+  aside { position: static; max-height: none; padding-top: 16px; }
+  aside nav { display: none; }
+  aside.open nav { display: block; }
+  aside .t { cursor: pointer; }
+  aside .t::after { content: " ▾"; }
+  aside .links { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 10px; }
+  aside .links a { padding: 2px 0; }
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="in">
+    <div class="kicker">SinergIA · Uniandes · Tráfico y emisiones</div>
+    <h1>Metodología y registro de decisiones</h1>
+    <p>Cómo se obtienen las series de tráfico, velocidad, flota y emisiones a partir del video del 8-sep-2023, qué se decidió en cada paso y qué errores se encontraron y corrigieron.</p>
+    <div class="ctas">
+      <a class="btn" href="/descargas/">Descargar los datos</a>
+      <a class="btn ghost" href="METODOLOGIA.md" download>Metodología (.md)</a>
+      <a class="btn ghost" href="REGISTRO_DE_DECISIONES.md" download>Registro (.md)</a>
+    </div>
+  </div>
+</header>
+
+<div class="tabs" role="tablist">
+  <div class="in">
+    <button role="tab" id="tab-met" aria-selected="true" data-doc="met">Metodología</button>
+    <button role="tab" id="tab-reg" aria-selected="false" data-doc="reg">Registro de decisiones y errores</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <aside id="aside">
+    <p class="t" id="toc-t">Contenido</p>
+    <nav id="toc"></nav>
+    <div class="links">
+      <a href="/">Portada del proyecto</a>
+      <a href="/descargas/">Descargas CSV</a>
+      <a href="/hub/">Hub 1 · Conteo y video</a>
+      <a href="/lineas/">Líneas A/B</a>
+      <a href="/hub2/">Hub 2.0 · Flota y emisiones</a>
+      <a href="/paradas/">Paradas de buses</a>
+      <a href="/sentidos/">Sentidos y carriles</a>
+      <a href="/buses/">Buses · librea</a>
+      <a href="/modelos/">Comparar detectores</a>
+      <a href="/datos/">Datos y descargas</a>
+    </div>
+  </aside>
+  <main>
+    <article class="doc" id="doc"><p class="loading">Cargando documento…</p></article>
+    <p class="note" id="note">Documento de trabajo. Las cifras marcadas <mark class="pend">[actualizar tras recálculo]</mark> o <mark class="pend">[provisional]</mark> cambiarán con los recálculos y las revisiones humanas en curso. La transcripción interna de la conversación de trabajo está disponible a solicitud.</p>
+    <footer>Horas del video en hora local de Bogotá; horas del registro en UTC (Bogotá = UTC−5). No se leen ni publican placas. Código del proyecto en el equipo del grupo (<code>vialab/</code>).</footer>
+  </main>
+</div>
+
+<script>
+const DOCS = { met: "METODOLOGIA.md", reg: "REGISTRO_DE_DECISIONES.md" };
+const cache = {};
+const $ = id => document.getElementById(id);
+const slug = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80);
+
+async function load(key) {
+  if (cache[key]) return cache[key];
+  const r = await fetch(DOCS[key], { cache: "no-cache" });
+  if (!r.ok) throw new Error(r.status + " " + r.statusText);
+  return (cache[key] = await r.text());
+}
+
+function render(md) {
+  const html = (window.marked ? marked.parse(md, { gfm: true }) : "<pre>" + md.replace(/[&<]/g, c => c === "&" ? "&amp;" : "&lt;") + "</pre>");
+  const doc = $("doc");
+  doc.innerHTML = html;
+  // tablas con desplazamiento horizontal propio
+  doc.querySelectorAll("table").forEach(t => { const w = document.createElement("div"); w.className = "tbl"; t.replaceWith(w); w.appendChild(t); });
+  // enlaces externos en pestaña nueva
+  doc.querySelectorAll("a[href^='http']").forEach(a => { a.target = "_blank"; a.rel = "noopener"; });
+  // marcadores de pendiente
+  const walker = document.createTreeWalker(doc, NodeFilter.SHOW_TEXT);
+  const hits = [];
+  while (walker.nextNode()) if (/\[(actualizar[^\]]*|provisional|verificar|pendiente)\]/i.test(walker.currentNode.nodeValue) && !walker.currentNode.parentElement.closest("code,pre")) hits.push(walker.currentNode);
+  hits.forEach(n => {
+    const span = document.createElement("span");
+    span.innerHTML = n.nodeValue.replace(/[&<]/g, c => c === "&" ? "&amp;" : "&lt;")
+      .replace(/\[(actualizar[^\]]*|provisional|verificar|pendiente)\]/gi, m => `<mark class="pend">${m}</mark>`);
+    n.replaceWith(...span.childNodes);
+  });
+  // identificadores e índice
+  const used = {}, toc = $("toc");
+  toc.innerHTML = "";
+  doc.querySelectorAll("h2, h3").forEach(h => {
+    let id = slug(h.textContent) || "s";
+    while (used[id]) id += "-";
+    used[id] = 1; h.id = id;
+    const a = document.createElement("a");
+    a.href = "#" + id; a.textContent = h.textContent.replace(/\s*·\s*/g, " · ");
+    a.className = h.tagName.toLowerCase();
+    if (h.tagName === "H3" && doc.querySelectorAll("h3").length > 40) a.style.display = "none";
+    toc.appendChild(a);
+  });
+  spy();
+}
+
+let obs;
+function spy() {
+  if (obs) obs.disconnect();
+  const links = [...$("toc").querySelectorAll("a")];
+  const map = new Map(links.map(a => [a.getAttribute("href").slice(1), a]));
+  obs = new IntersectionObserver(es => {
+    es.forEach(e => {
+      if (!e.isIntersecting) return;
+      links.forEach(l => l.classList.remove("on"));
+      const a = map.get(e.target.id);
+      if (a) { a.classList.add("on"); if (a.style.display !== "none" && window.innerWidth > 860) a.scrollIntoView({ block: "nearest" }); }
+    });
+  }, { rootMargin: "-60px 0px -75% 0px" });
+  document.querySelectorAll("#doc h2, #doc h3").forEach(h => obs.observe(h));
+}
+
+async function show(key, keepHash) {
+  document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.doc === key));
+  $("toc-t").textContent = key === "met" ? "Contenido · Metodología" : "Contenido · Registro";
+  try {
+    render(await load(key));
+  } catch (e) {
+    $("doc").innerHTML = `<p class="note">No se pudo cargar <code>${DOCS[key]}</code> (${e.message}).</p>`;
+  }
+  try { localStorage.setItem("metodologia_tab", key); } catch (_) {}
+  if (keepHash && location.hash) { const t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) t.scrollIntoView(); }
+  else if (window.scrollY > $("aside").offsetTop) window.scrollTo({ top: $("aside").offsetTop - 50 });
+}
+
+document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => { history.replaceState(null, "", "?doc=" + b.dataset.doc); show(b.dataset.doc); }));
+$("toc-t").addEventListener("click", () => $("aside").classList.toggle("open"));
+$("toc").addEventListener("click", e => { if (e.target.tagName === "A" && window.innerWidth <= 860) $("aside").classList.remove("open"); });
+
+let first = new URLSearchParams(location.search).get("doc");
+if (!DOCS[first]) { try { first = localStorage.getItem("metodologia_tab"); } catch (_) {} }
+show(DOCS[first] ? first : "met", true);
+</script>
+</body>
+</html>
